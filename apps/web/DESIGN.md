@@ -160,10 +160,12 @@ label left standing and bones (`presentation/components/skeleton.tsx`, on
 `@adrienlcp/styles/skeleton`) in place of the data. A region waiting on its
 dataset shows its part through `SkeletonSuspense`; a press to a page whose
 chunk is still downloading dims the link at once and, past 250ms, puts that
-page's skeleton up (`root-route.tsx`), which is why the skeletons and their
-page stylesheets are imported statically. A skeleton fades in after a beat,
-so a fast answer shows nothing, and the content fades in over it before it
-fades out (`fade-reveal` / `fade-leave`), so the place never dims. A change
+page's skeleton up (`NavigationStage` from `@adrienlcp/react-router`, fed by
+`page-skeletons.tsx`), which is why the skeletons and their page stylesheets
+are imported statically. A skeleton fades in after a beat, so a fast answer
+shows nothing, and the content fades in over it before it fades out
+(`fade-reveal` / `fade-leave`, from `skeleton.view-transitions` in
+`@adrienlcp/styles`), so the place never dims. A change
 to a page's layout changes its skeleton in the same commit.
 
 ## Copy rules carried by the design

@@ -1,5 +1,6 @@
 @use '@adrienlcp/styles/reduced-motion.css'
 @use '@adrienlcp/styles/reset.css'
+@use '@adrienlcp/styles/skeleton'
 @use '@adrienlcp/theme-preference/color-scheme.css'
 @use './focus'
 @use './fonts'
@@ -49,3 +50,7 @@
   @keyframes press-pending
     to
       opacity: 0.6
+
+// A page into the next, a skeleton into its content: the arriving picture
+// fades in over the leaving one.
+@include skeleton.view-transitions

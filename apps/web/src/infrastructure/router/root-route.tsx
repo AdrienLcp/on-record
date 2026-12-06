@@ -1,25 +1,20 @@
-import { WAITING_STATUS_DELAY_MS } from '@adrienlcp/react'
-import { AriaRouterProvider } from '@adrienlcp/react-router'
-import type React from 'react'
 import {
-  startTransition,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  ViewTransition
-} from 'react'
+  AriaRouterProvider,
+  NavigationStage,
+  useSlowNavigation
+} from '@adrienlcp/react-router'
+import type React from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   type Location,
   Outlet,
   ScrollRestoration,
-  useLocation,
-  useNavigation
+  useLocation
 } from 'react-router'
 
 import { fetchDatasetsMeta } from '@/features/sources/sources-api'
 import { useRouteData } from '@/infrastructure/router/navigation'
-import { PageSkeleton } from '@/infrastructure/router/page-skeletons'
+import { pageSkeletonOf } from '@/infrastructure/router/page-skeletons'
 import { AppShell } from '@/presentation/app-shell'
 import { focusMain } from '@/presentation/components/main'
 import { useCanonicalLink } from '@/presentation/head/canonical-link'
@@ -52,69 +47,23 @@ const useFocusMainOnNavigation = (): void => {
 }
 
 /**
- * A press that leads to another page waits on that page's chunk: the link
- * shows the press is pending, and once the wait outlasts a beat the page to
- * come stands as its skeleton, cross-faded over the page being left. The link
- * is any on screen pointing there, marked on the DOM: it may be any of the
- * site's links, and none of them knows a navigation is pending.
+ * Whether the page on screen came through its skeleton, or is the first one
+ * (it took over from the cold load's skeleton, or was prerendered with
+ * nothing left to wait for): either way its own skeletons stand at once
+ * rather than waiting a beat again.
  */
-const usePendingPage = (): {
-  /** The page whose skeleton stands in for the one being left. */
-  pendingPathname: string | null
-  /** The skeleton showed during this navigation: the page's own stand at once. */
-  skeletonShown: boolean
-} => {
+const useSkeletonShown = (): boolean => {
   const location = useLocation()
-  const navigation = useNavigation()
-  // The first page took over from the cold load's skeleton, or was prerendered
-  // with nothing left to wait for: either way its own skeletons stand at once.
-  const [shownFor, setShownFor] = useState<string | null>(location.key)
-  const target =
-    navigation.location !== undefined &&
-    navigation.location.pathname !== location.pathname
-      ? navigation.location
-      : null
-  const targetKey = target?.key ?? null
-  const targetHref =
-    target === null ? null : `${target.pathname}${target.search}`
-  const pendingPathname =
-    target !== null && shownFor === target.key ? target.pathname : null
+  const slow = useSlowNavigation()
+  const [shownFor, setShownFor] = useState(location.key)
+  const comingFromSkeleton =
+    slow !== null && slow.pathname !== location.pathname ? slow.key : null
 
-  useEffect(() => {
-    if (targetKey === null || targetHref === null) {
-      return
-    }
-
-    const links = document.querySelectorAll(
-      `a[href="${CSS.escape(targetHref)}"]`
-    )
-    for (const link of links) {
-      link.setAttribute('data-pending', '')
-    }
-
-    const timer = window.setTimeout(() => {
-      startTransition(() => setShownFor(targetKey))
-    }, WAITING_STATUS_DELAY_MS)
-
-    return () => {
-      window.clearTimeout(timer)
-      for (const link of links) {
-        link.removeAttribute('data-pending')
-      }
-    }
-  }, [targetKey, targetHref])
-
-  // The skeleton is the top of the page to come, not the scroll of the one left.
-  useLayoutEffect(() => {
-    if (pendingPathname !== null) {
-      window.scrollTo({ top: 0 })
-    }
-  }, [pendingPathname])
-
-  return {
-    pendingPathname,
-    skeletonShown: pendingPathname !== null || shownFor === location.key
+  if (comingFromSkeleton !== null && shownFor !== comingFromSkeleton) {
+    setShownFor(comingFromSkeleton)
   }
+
+  return comingFromSkeleton !== null || shownFor === location.key
 }
 
 /**
@@ -126,11 +75,10 @@ const scrollKeyOf = (location: Location): string =>
   location.key === 'default' ? location.pathname : location.key
 
 export const RootRoute: React.FC = () => {
-  const { pathname } = useLocation()
   useFocusMainOnNavigation()
   useCanonicalLink()
   const { meta } = useRouteData<typeof rootLoader>()
-  const { pendingPathname, skeletonShown } = usePendingPage()
+  const skeletonShown = useSkeletonShown()
 
   return (
     <AriaRouterProvider>
@@ -140,25 +88,11 @@ export const RootRoute: React.FC = () => {
             skeletonShown ? 'page-outlet skeleton-shown' : 'page-outlet'
           }
         >
-          {pendingPathname === null ? (
-            <ViewTransition
-              default='none'
-              enter='fade-reveal'
-              exit='fade-leave'
-              key={pathname}
-            >
-              <Outlet />
-            </ViewTransition>
-          ) : (
-            <ViewTransition
-              default='none'
-              enter='fade-reveal'
-              exit='fade-leave'
-              key={`skeleton ${pendingPathname}`}
-            >
-              <PageSkeleton pathname={pendingPathname} />
-            </ViewTransition>
-          )}
+          <NavigationStage
+            skeletonOf={({ pathname }) => pageSkeletonOf(pathname)}
+          >
+            <Outlet />
+          </NavigationStage>
         </div>
       </AppShell>
       <ScrollRestoration getKey={scrollKeyOf} />

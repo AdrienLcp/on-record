@@ -19,12 +19,7 @@
     animation: none
 
   .text-bone
-    @include skeleton.bone
-
-    display: block
-    height: 0.8em
-    margin-block: calc((1lh - 0.8em) / 2)
-    max-width: 100%
+    @include skeleton.line
 
     &:last-child:not(:first-child)
       width: 60%
@@ -37,10 +32,7 @@
       display: none
 
   .control-bone
-    @include skeleton.bone(var(--radius-m))
-
-    display: block
-    min-height: var(--control-height)
+    @include skeleton.control(auto, var(--radius-m))
 
   .tab-bone
     @include skeleton.bone(var(--radius-m) var(--radius-m) 0 0)
@@ -75,25 +67,3 @@
 
       width: 12rem
 
-  // A cross-fade between two pictures in one place, a skeleton and its
-  // content or a page and the next: the arriving one fades in over the one
-  // leaving, which fades only once covered, so the place never dims between.
-  ::view-transition-old(.fade-leave)
-    animation: fade-leave calc(var(--transition-base) * 1.5) linear both
-
-  ::view-transition-new(.fade-reveal)
-    animation: fade-reveal calc(var(--transition-base) * 1.5) var(--ease-out) both
-
-  @keyframes fade-leave
-    0%, 50%
-      opacity: 1
-
-    to
-      opacity: 0
-
-  @keyframes fade-reveal
-    from
-      opacity: 0
-
-    50%, to
-      opacity: 1

@@ -46,8 +46,8 @@ const skeletonOf = {
 const routedPathOf = (pathname: string): RoutedPath | undefined =>
   Object.values(paths).find((path) => matchPath(path, pathname) !== null)
 
-/** The skeleton of the page at `pathname`; nothing for an address with no page. */
-export const PageSkeleton: React.FC<{ pathname: string }> = ({ pathname }) => {
+/** The skeleton of the page at `pathname`; `null` for an address with no page. */
+export const pageSkeletonOf = (pathname: string): React.ReactNode => {
   const path = routedPathOf(pathname)
 
   if (path === undefined) {
@@ -65,6 +65,6 @@ export const PageSkeleton: React.FC<{ pathname: string }> = ({ pathname }) => {
  */
 export const RouteFallback: React.FC = () => (
   <AppShell header={<SiteHeader />}>
-    <PageSkeleton pathname={useLocation().pathname} />
+    {pageSkeletonOf(useLocation().pathname)}
   </AppShell>
 )
