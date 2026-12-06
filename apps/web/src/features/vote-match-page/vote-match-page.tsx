@@ -1,6 +1,6 @@
 import type { Result } from '@adrienlcp/result'
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import type { Highlights } from '@on-record/protocol/assembly/highlights'
 
@@ -11,9 +11,9 @@ import { VoteMatchPath } from '@/features/vote-match/vote-match-path'
 import type { DatasetError } from '@/infrastructure/api/datasets-api'
 import { paths, scrutinsPathFor } from '@/infrastructure/router/navigation'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { RecordCard } from '@/presentation/components/record-card'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { documentTitleFor } from '@/presentation/head/page-heads'
@@ -21,6 +21,7 @@ import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import { FindMyDeputyCard } from './find-my-deputy-card'
 import { useVoteMatchData } from './vote-match-loader'
+import { LatestMajorVotesSkeleton } from './vote-match-page-skeleton'
 
 import './vote-match-page.sass'
 
@@ -68,9 +69,9 @@ export const VoteMatchPage: React.FC = () => {
           <p className='record-note'>
             {translate('voteMatchPage.latest.lead')}
           </p>
-          <Suspense fallback={<LoadingLines lines={5} />}>
+          <SkeletonSuspense skeleton={<LatestMajorVotesSkeleton />}>
             <LatestMajorVotes highlights={highlights} />
-          </Suspense>
+          </SkeletonSuspense>
           <p className='record-note'>{translate('common.nominalOnly')}</p>
           <TextLink href={scrutinsPathFor({})}>
             {translate('voteMatchPage.allScrutins')}

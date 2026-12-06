@@ -2,9 +2,9 @@ import type { RouteObject, ShouldRevalidateFunction } from 'react-router'
 
 import { NotFoundPage } from '@/features/not-found/not-found-page'
 import { paths, type RoutedPath } from '@/infrastructure/router/navigation'
+import { RouteFallback } from '@/infrastructure/router/page-skeletons'
 import { RootRoute, rootLoader } from '@/infrastructure/router/root-route'
 import { ErrorScreen } from '@/presentation/error-screen'
-import { RouteFallback } from '@/presentation/route-fallback'
 
 /**
  * Keyed by path, so a path with no page fails to compile. The loader is lazy

@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import { PrinciplesList } from '@/features/principles/principles-list'
 import { OPEN_LICENCE_URL } from '@/features/sources/official-urls'
@@ -9,10 +9,10 @@ import {
 } from '@/features/sources/source-catalogue'
 import { dateOfTimestamp } from '@/infrastructure/dates'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { documentTitleFor } from '@/presentation/head/page-heads'
@@ -20,6 +20,7 @@ import { useTranslate } from '@/presentation/i18n/i18n-provider'
 import { RichText } from '@/presentation/i18n/rich-text'
 
 import { useMethodData } from './method-loader'
+import { SourceFilesSkeleton } from './method-page-skeleton'
 
 import './method-page.sass'
 
@@ -95,9 +96,9 @@ export const MethodPage: React.FC = () => {
         title={translate('method.title')}
       />
       <RecordCard heading={translate('method.sourcesTitle')}>
-        <Suspense fallback={<LoadingLines lines={3} />}>
+        <SkeletonSuspense skeleton={<SourceFilesSkeleton />}>
           <SourceFiles />
-        </Suspense>
+        </SkeletonSuspense>
         <p className='record-note'>{translate('common.nominalOnly')}</p>
       </RecordCard>
       <RecordCard heading={translate('method.groupPositionTitle')}>

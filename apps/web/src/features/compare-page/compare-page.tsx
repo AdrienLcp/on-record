@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import { usePartySelection } from '@/features/parties/use-party-selection'
 import {
@@ -7,10 +7,10 @@ import {
   useSearchValue
 } from '@/infrastructure/router/navigation'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { SearchField } from '@/presentation/components/ui/search-field'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import {
@@ -25,6 +25,7 @@ import { RichText } from '@/presentation/i18n/rich-text'
 import { AgreementDigest } from './agreement-digest'
 import { CampList } from './camp-list'
 import { type Comparison, useCompareData } from './compare-loader'
+import { ComparisonSkeleton } from './compare-page-skeleton'
 import { ComparedPartiesField } from './compared-parties-field'
 import {
   comparedViewSearchValue,
@@ -304,9 +305,9 @@ export const ComparePage: React.FC = () => {
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
-      <Suspense fallback={<LoadingLines lines={10} />}>
+      <SkeletonSuspense skeleton={<ComparisonSkeleton />}>
         <ComparisonOrFailure view={view} />
-      </Suspense>
+      </SkeletonSuspense>
     </Main>
   )
 }

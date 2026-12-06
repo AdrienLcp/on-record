@@ -6,6 +6,7 @@ import {
   useLoaderData,
   useLocation,
   useNavigate,
+  useNavigation,
   useRouteError,
   useSearchParams
 } from 'react-router'
@@ -236,6 +237,9 @@ export const useNavigateTo = (): ((path: string) => void) => {
     void Promise.resolve(navigate(path)).catch(ignoreSupersededNavigation)
   }
 }
+
+/** A navigation is on its way: a press that started one shows it pending. */
+export const useIsNavigating = (): boolean => useNavigation().state !== 'idle'
 
 /** The route error flattened to one line, whatever was thrown. */
 export const useRouteFailure = (): string => {

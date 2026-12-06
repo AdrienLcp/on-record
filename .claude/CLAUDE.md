@@ -17,6 +17,10 @@ committed; the UI dictionary is French.
   several MB, so a click never waits on them. This is the "slow request"
   exception of `routing.md`, taken route-wide; small data a loader gets
   quickly is still awaited.
+- **Every page's skeleton is imported statically** (`page-skeletons.tsx`):
+  shown while the page's own chunk downloads, it cannot wait on that chunk.
+  A skeleton imports presentation and its page's stylesheet, never data. See
+  `apps/web/DESIGN.md`, _Waits_.
 
 ## Where things are
 

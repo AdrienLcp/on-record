@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import type { ScrutinSummary } from '@on-record/protocol/assembly/scrutin'
 
@@ -15,11 +15,11 @@ import {
 import { useSearchValue } from '@/infrastructure/router/navigation'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
 import { FilterBar } from '@/presentation/components/filter-bar'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { ProgressiveList } from '@/presentation/components/progressive-list'
 import { RecordCard } from '@/presentation/components/record-card'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { SearchField } from '@/presentation/components/ui/search-field'
 import { Select, SelectItem } from '@/presentation/components/ui/select'
 import {
@@ -31,6 +31,7 @@ import { documentTitleFor } from '@/presentation/head/page-heads'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import { useScrutinsData } from './scrutins-loader'
+import { ScrutinRegisterSkeleton } from './scrutins-page-skeleton'
 
 import './scrutins-page.sass'
 
@@ -130,9 +131,9 @@ export const ScrutinsPage: React.FC = () => {
         lead={translate('scrutins.lead')}
         title={translate('scrutins.title')}
       />
-      <Suspense fallback={<LoadingLines lines={8} />}>
+      <SkeletonSuspense skeleton={<ScrutinRegisterSkeleton />}>
         <RegisterOrFailure />
-      </Suspense>
+      </SkeletonSuspense>
     </Main>
   )
 }

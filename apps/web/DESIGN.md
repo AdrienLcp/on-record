@@ -151,6 +151,21 @@ two columns (latest votes 3fr, how to read 2fr), deputy page with its group
 history in a sticky 20rem aside, filters in one row. Scrutin, groups and
 method pages keep a reading width (52–60rem).
 
+## Waits
+
+Every wait draws the screen to come. Each page has a skeleton beside it
+(`foo-page.tsx` → `foo-page-skeleton.tsx`), built from the real components —
+the record card, the page intro, the filter bar — with a known heading or
+label left standing and bones (`presentation/components/skeleton.tsx`, on
+`@adrienlcp/styles/skeleton`) in place of the data. A region waiting on its
+dataset shows its part through `SkeletonSuspense`; a press to a page whose
+chunk is still downloading dims the link at once and, past 250ms, puts that
+page's skeleton up (`root-route.tsx`), which is why the skeletons and their
+page stylesheets are imported statically. A skeleton fades in after a beat,
+so a fast answer shows nothing, and the content fades in over it before it
+fades out (`fade-reveal` / `fade-leave`), so the place never dims. A change
+to a page's layout changes its skeleton in the same commit.
+
 ## Copy rules carried by the design
 
 - Every page that counts votes carries the "only nominal votes" note.

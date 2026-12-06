@@ -1,6 +1,6 @@
 import type { Result } from '@adrienlcp/result'
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import type { SenateScrutinDetail } from '@on-record/protocol/senate/senate-scrutin'
 
@@ -24,10 +24,10 @@ import { dateOfDay } from '@/infrastructure/dates'
 import { paths, senatorPathFor } from '@/infrastructure/router/navigation'
 import { BackLink } from '@/presentation/components/back-link'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import {
@@ -42,6 +42,10 @@ import {
   type SenateScrutinContext,
   useSenateScrutinData
 } from './senate-scrutin-loader'
+import {
+  SenateScrutinDetailsSkeleton,
+  SenateScrutinRecordSkeleton
+} from './senate-scrutin-page-skeleton'
 
 import './senate-scrutin-page.sass'
 
@@ -225,9 +229,9 @@ const ScrutinRecord: React.FC = () => {
       <WhatWasVoted scrutin={record} />
       <p className='record-note'>{translate('senateScrutin.nominalOnly')}</p>
       <Sources scrutin={record} />
-      <Suspense fallback={<LoadingLines lines={6} />}>
+      <SkeletonSuspense skeleton={<SenateScrutinDetailsSkeleton />}>
         <ScrutinDetails context={context} scrutin={record} />
-      </Suspense>
+      </SkeletonSuspense>
     </>
   )
 }
@@ -237,18 +241,18 @@ export const SenateScrutinPage: React.FC = () => {
 
   return (
     <Main className='senate-scrutin-page'>
-      <Suspense
-        fallback={
+      <SkeletonSuspense
+        skeleton={
           <>
             <DocumentTitle>
               {documentTitleFor(translate('senateScrutins.title'))}
             </DocumentTitle>
-            <LoadingLines lines={6} />
+            <SenateScrutinRecordSkeleton />
           </>
         }
       >
         <ScrutinRecord />
-      </Suspense>
+      </SkeletonSuspense>
     </Main>
   )
 }

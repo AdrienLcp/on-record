@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import type { Group } from '@on-record/protocol/assembly/group'
 
@@ -18,16 +18,17 @@ import {
   groupPathFor
 } from '@/infrastructure/router/navigation'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { documentTitleFor } from '@/presentation/head/page-heads'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import { useGroupsData } from './groups-loader'
+import { GroupRegisterSkeleton } from './groups-page-skeleton'
 
 import './groups-page.sass'
 
@@ -131,9 +132,9 @@ export const GroupsPage: React.FC = () => {
         lead={translate('groups.lead')}
         title={translate('groups.title')}
       />
-      <Suspense fallback={<LoadingLines lines={8} />}>
+      <SkeletonSuspense skeleton={<GroupRegisterSkeleton />}>
         <RegisterOrFailure />
-      </Suspense>
+      </SkeletonSuspense>
     </Main>
   )
 }

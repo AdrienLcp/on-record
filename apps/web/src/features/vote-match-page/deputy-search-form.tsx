@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import {
   deputiesPathFor,
+  useIsNavigating,
   useNavigateTo
 } from '@/infrastructure/router/navigation'
 import { Button } from '@/presentation/components/ui/button'
@@ -15,6 +16,8 @@ import './deputy-search-form.sass'
 export const DeputySearchForm: React.FC = () => {
   const translate = useTranslate()
   const navigateTo = useNavigateTo()
+  const isNavigating = useIsNavigating()
+  const [hasSubmitted, setHasSubmitted] = useState(false)
   const [query, setQuery] = useState('')
 
   return (
@@ -23,6 +26,7 @@ export const DeputySearchForm: React.FC = () => {
         className='deputy-search-form'
         onSubmit={(event) => {
           event.preventDefault()
+          setHasSubmitted(true)
           navigateTo(deputiesPathFor({ query: query.trim() }))
         }}
       >
@@ -33,7 +37,11 @@ export const DeputySearchForm: React.FC = () => {
           placeholder={translate('voteMatchPage.search.placeholder')}
           value={query}
         />
-        <Button className='primary' type='submit'>
+        <Button
+          className='primary'
+          isPending={hasSubmitted && isNavigating}
+          type='submit'
+        >
           {translate('voteMatchPage.search.submit')}
         </Button>
       </form>

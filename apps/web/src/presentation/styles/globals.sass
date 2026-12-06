@@ -38,3 +38,14 @@
   ::placeholder
     color: var(--ink-soft)
     opacity: 1
+
+  // A link or a button whose page is on its way shows the press is pending
+  // until it lands.
+  a[data-pending],
+  button[data-pending]
+    animation: press-pending var(--transition-fast) var(--ease-out) forwards
+    cursor: progress
+
+  @keyframes press-pending
+    to
+      opacity: 0.6

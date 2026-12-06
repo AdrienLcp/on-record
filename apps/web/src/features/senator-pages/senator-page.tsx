@@ -1,16 +1,17 @@
 import type { Result } from '@adrienlcp/result'
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import { HatvpDeclarations } from '@/features/hatvp/hatvp-declarations'
+import { HatvpDeclarationsSkeleton } from '@/features/hatvp/hatvp-declarations-skeleton'
 import {
   senateGroupsById,
   senatorFullNameOf
 } from '@/features/senators/senator'
 import type { DatasetError } from '@/infrastructure/api/datasets-api'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import {
   documentTitleFor,
@@ -20,6 +21,10 @@ import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import { SenateGroupHistory, SenatorIntro } from './senator-identity'
 import { type SenatorIdentity, useSenatorData } from './senator-loader'
+import {
+  SenatorDossierSkeleton,
+  SenatorRecordSkeleton
+} from './senator-page-skeleton'
 import { SenatorVoteList } from './senator-vote-list'
 import type { SenatorVoteLine } from './senator-votes'
 
@@ -72,12 +77,12 @@ const SenatorDossier: React.FC = () => {
       <SenatorIntro identity={result.data} />
       <div className='senator-columns'>
         <div className='senator-main'>
-          <Suspense fallback={<LoadingLines lines={6} />}>
+          <SkeletonSuspense skeleton={<SenatorRecordSkeleton />}>
             <SenatorRecord identity={result.data} votes={votes} />
-          </Suspense>
-          <Suspense fallback={<LoadingLines lines={4} />}>
+          </SkeletonSuspense>
+          <SkeletonSuspense skeleton={<HatvpDeclarationsSkeleton />}>
             <HatvpDeclarations data={hatvp} />
-          </Suspense>
+          </SkeletonSuspense>
         </div>
         <aside className='senator-aside'>
           <SenateGroupHistory identity={result.data} />
@@ -92,18 +97,18 @@ export const SenatorPage: React.FC = () => {
 
   return (
     <Main className='senator-page'>
-      <Suspense
-        fallback={
+      <SkeletonSuspense
+        skeleton={
           <>
             <DocumentTitle>
               {documentTitleFor(translate('senators.title'))}
             </DocumentTitle>
-            <LoadingLines lines={6} />
+            <SenatorDossierSkeleton />
           </>
         }
       >
         <SenatorDossier />
-      </Suspense>
+      </SkeletonSuspense>
     </Main>
   )
 }

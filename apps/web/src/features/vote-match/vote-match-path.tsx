@@ -1,6 +1,6 @@
 import type { Result } from '@adrienlcp/result'
 import type React from 'react'
-import { Suspense, use, useEffect, useRef } from 'react'
+import { use, useEffect, useRef } from 'react'
 
 import type { Comparison } from '@/features/compare-page/compare-loader'
 import type { DatasetError } from '@/infrastructure/api/datasets-api'
@@ -9,8 +9,8 @@ import {
   useSetSearchValues
 } from '@/infrastructure/router/navigation'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { PageIntro } from '@/presentation/components/page-intro'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import {
@@ -24,6 +24,7 @@ import {
 } from './vote-match'
 import { VoteMatchDisclosure } from './vote-match-disclosure'
 import { VoteMatchIntro } from './vote-match-intro'
+import { PathStepSkeleton } from './vote-match-path-skeleton'
 import { VoteMatchQuestion } from './vote-match-question'
 import { VoteMatchResult } from './vote-match-result'
 import { VOTE_MATCH_SELECTION } from './vote-match-selection'
@@ -163,14 +164,14 @@ export const VoteMatchPath: React.FC<VoteMatchProps> = ({ comparison }) => {
         )}
       </PageIntro>
       {step.kind !== 'intro' && (
-        <Suspense fallback={<LoadingLines lines={8} />}>
+        <SkeletonSuspense skeleton={<PathStepSkeleton />}>
           <PathStep
             answers={answers}
             comparison={comparison}
             move={move}
             step={step}
           />
-        </Suspense>
+        </SkeletonSuspense>
       )}
       {step.kind !== 'intro' && <VoteMatchDisclosure />}
     </div>

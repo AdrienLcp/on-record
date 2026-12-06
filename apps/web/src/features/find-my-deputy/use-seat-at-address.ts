@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 
 import type { Commune } from '@/features/communes/commune'
 import { fetchConstituencyContours } from '@/features/communes/communes-api'
@@ -50,7 +50,10 @@ export const useSeatAtAddress = ({
     }).then((contours) => {
       if (contours.status === 'failure') {
         if (contours.error !== 'aborted') {
-          setSeatAtAddress({ error: contours.error, status: 'failed' })
+          const { error } = contours
+          startTransition(() => {
+            setSeatAtAddress({ error, status: 'failed' })
+          })
         }
         return
       }
@@ -62,14 +65,17 @@ export const useSeatAtAddress = ({
         point: address.point
       })
 
-      setSeatAtAddress(
-        constituency === null
-          ? { status: 'unplaced' }
-          : {
-              seat: { constituency, department: commune.department },
-              status: 'located'
-            }
-      )
+      // A transition, so the answer fades in over its skeleton.
+      startTransition(() => {
+        setSeatAtAddress(
+          constituency === null
+            ? { status: 'unplaced' }
+            : {
+                seat: { constituency, department: commune.department },
+                status: 'located'
+              }
+        )
+      })
     })
 
     return () => controller.abort()

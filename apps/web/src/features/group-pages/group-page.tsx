@@ -1,6 +1,6 @@
 import type { Result } from '@adrienlcp/result'
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import type { OrganId } from '@on-record/protocol/assembly/official-ids'
 
@@ -10,15 +10,19 @@ import { dateOfDay } from '@/infrastructure/dates'
 import { deputiesPathFor, paths } from '@/infrastructure/router/navigation'
 import { BackLink } from '@/presentation/components/back-link'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { documentTitleFor } from '@/presentation/head/page-heads'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import { type GroupIdentity, useGroupData } from './group-loader'
+import {
+  GroupDossierSkeleton,
+  GroupRecordSkeleton
+} from './group-page-skeleton'
 import { GroupPositions } from './group-positions'
 import { GroupVoteList } from './group-vote-list'
 import type { GroupVoteLine } from './group-votes'
@@ -100,9 +104,9 @@ const GroupDossier: React.FC = () => {
     <>
       <DocumentTitle>{documentTitleFor(result.data.group.name)}</DocumentTitle>
       <GroupIntro identity={result.data} />
-      <Suspense fallback={<LoadingLines lines={6} />}>
+      <SkeletonSuspense skeleton={<GroupRecordSkeleton />}>
         <GroupRecord groupId={result.data.group.id} votes={votes} />
-      </Suspense>
+      </SkeletonSuspense>
     </>
   )
 }
@@ -112,18 +116,18 @@ export const GroupPage: React.FC = () => {
 
   return (
     <Main className='group-page'>
-      <Suspense
-        fallback={
+      <SkeletonSuspense
+        skeleton={
           <>
             <DocumentTitle>
               {documentTitleFor(translate('groups.title'))}
             </DocumentTitle>
-            <LoadingLines lines={6} />
+            <GroupDossierSkeleton />
           </>
         }
       >
         <GroupDossier />
-      </Suspense>
+      </SkeletonSuspense>
     </Main>
   )
 }

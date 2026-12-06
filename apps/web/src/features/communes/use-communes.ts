@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 
 import type { DatasetError } from '@/infrastructure/api/datasets-api'
 
@@ -31,14 +31,17 @@ export const useCommunes = (isWanted: boolean): CommunesState => {
     const controller = new AbortController()
     setState({ status: 'loading' })
 
+    // A transition, so the field fades in over its skeleton.
     void fetchCommunes(controller.signal).then((communes) => {
-      if (communes.status === 'success') {
-        setState({ communes: communes.data, status: 'ready' })
-      } else if (communes.error === 'aborted') {
-        setState({ status: 'idle' })
-      } else {
-        setState({ error: communes.error, status: 'failed' })
-      }
+      startTransition(() => {
+        if (communes.status === 'success') {
+          setState({ communes: communes.data, status: 'ready' })
+        } else if (communes.error === 'aborted') {
+          setState({ status: 'idle' })
+        } else {
+          setState({ error: communes.error, status: 'failed' })
+        }
+      })
     })
 
     return () => controller.abort()

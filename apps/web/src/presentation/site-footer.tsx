@@ -1,6 +1,6 @@
 import type { Result } from '@adrienlcp/result'
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import type { DatasetsMeta } from '@on-record/protocol/datasets'
 
@@ -13,6 +13,7 @@ import {
 import type { DatasetError } from '@/infrastructure/api/datasets-api'
 import { dateOfTimestamp } from '@/infrastructure/dates'
 import { paths } from '@/infrastructure/router/navigation'
+import { SkeletonSuspense, TextBones } from '@/presentation/components/skeleton'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 import { LOCALE } from '@/presentation/i18n/locale'
@@ -92,9 +93,15 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ meta }) => {
               })}
             />
           </p>
-          <Suspense fallback={null}>
+          <SkeletonSuspense
+            skeleton={
+              <p className='last-update'>
+                <TextBones />
+              </p>
+            }
+          >
             <LastUpdate meta={meta} />
-          </Suspense>
+          </SkeletonSuspense>
         </div>
         <nav
           aria-label={translate('footer.navigation')}

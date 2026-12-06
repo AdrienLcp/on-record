@@ -1,6 +1,6 @@
 import type { Result } from '@adrienlcp/result'
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import type { ScrutinDetail } from '@on-record/protocol/assembly/scrutin'
 
@@ -27,10 +27,10 @@ import { dateOfDay } from '@/infrastructure/dates'
 import { deputyPathFor, paths } from '@/infrastructure/router/navigation'
 import { BackLink } from '@/presentation/components/back-link'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import {
@@ -43,6 +43,12 @@ import { GroupBreakdown } from './group-breakdown'
 import { GroupStancesSummary } from './group-stances-summary'
 import { NominalList } from './nominal-list'
 import { type ScrutinContext, useScrutinData } from './scrutin-loader'
+import {
+  GroupStancesSkeleton,
+  ScrutinDetailsSkeleton,
+  ScrutinPartyFilterSkeleton,
+  ScrutinRecordSkeleton
+} from './scrutin-page-skeleton'
 
 import './scrutin-page.sass'
 
@@ -100,9 +106,9 @@ const WhatWasVoted: React.FC<{
         </p>
       </div>
       <ScrutinTally kind={scrutin.kind} totals={scrutin.totals} />
-      <Suspense fallback={<LoadingLines lines={4} />}>
+      <SkeletonSuspense skeleton={<GroupStancesSkeleton />}>
         <GroupStancesSummary context={context} scrutin={scrutin} />
-      </Suspense>
+      </SkeletonSuspense>
       <p className='record-note'>{translate(`scrutin.kind.${scrutin.kind}`)}</p>
       {scrutin.requester !== null && (
         <p className='record-note'>
@@ -257,14 +263,14 @@ const ScrutinRecord: React.FC = () => {
           <TextSummary summarisedFile={summarisedFile} />
         )}
       </PageIntro>
-      <Suspense fallback={null}>
+      <SkeletonSuspense skeleton={<ScrutinPartyFilterSkeleton />}>
         <ScrutinPartyFilter context={context} scrutin={record} />
-      </Suspense>
+      </SkeletonSuspense>
       <WhatWasVoted context={context} scrutin={record} />
       <p className='record-note'>{translate('common.nominalOnly')}</p>
-      <Suspense fallback={<LoadingLines lines={6} />}>
+      <SkeletonSuspense skeleton={<ScrutinDetailsSkeleton />}>
         <ScrutinDetails context={context} scrutin={record} />
-      </Suspense>
+      </SkeletonSuspense>
     </>
   )
 }
@@ -274,18 +280,18 @@ export const ScrutinPage: React.FC = () => {
 
   return (
     <Main className='scrutin-page'>
-      <Suspense
-        fallback={
+      <SkeletonSuspense
+        skeleton={
           <>
             <DocumentTitle>
               {documentTitleFor(translate('scrutins.title'))}
             </DocumentTitle>
-            <LoadingLines lines={6} />
+            <ScrutinRecordSkeleton />
           </>
         }
       >
         <ScrutinRecord />
-      </Suspense>
+      </SkeletonSuspense>
     </Main>
   )
 }

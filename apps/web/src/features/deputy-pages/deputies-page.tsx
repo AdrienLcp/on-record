@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Suspense, use } from 'react'
+import { use } from 'react'
 
 import type { Deputy } from '@on-record/protocol/assembly/deputy'
 import { compareDeputyNames } from '@on-record/protocol/assembly/deputy-name-order'
@@ -28,11 +28,11 @@ import {
 } from '@/infrastructure/router/navigation'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
 import { FilterBar } from '@/presentation/components/filter-bar'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { ProgressiveList } from '@/presentation/components/progressive-list'
 import { RecordCard } from '@/presentation/components/record-card'
+import { SkeletonSuspense } from '@/presentation/components/skeleton'
 import { Link } from '@/presentation/components/ui/link'
 import { SearchField } from '@/presentation/components/ui/search-field'
 import { Select, SelectItem } from '@/presentation/components/ui/select'
@@ -49,6 +49,7 @@ import { documentTitleFor } from '@/presentation/head/page-heads'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import { useDeputiesData } from './deputies-loader'
+import { DeputyDirectorySkeleton } from './deputies-page-skeleton'
 
 import './deputies-page.sass'
 
@@ -214,9 +215,9 @@ export const DeputiesPage: React.FC = () => {
         lead={translate('deputies.lead')}
         title={translate('deputies.title')}
       />
-      <Suspense fallback={<LoadingLines lines={8} />}>
+      <SkeletonSuspense skeleton={<DeputyDirectorySkeleton />}>
         <DirectoryOrFailure />
-      </Suspense>
+      </SkeletonSuspense>
     </Main>
   )
 }

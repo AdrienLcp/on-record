@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Suspense, use, useState } from 'react'
+import { use, useState, ViewTransition } from 'react'
 
 import { type Commune, isSplitCommune } from '@/features/communes/commune'
 import { CommuneField } from '@/features/communes/commune-field'
@@ -8,10 +8,14 @@ import type { Directory } from '@/features/deputies/directory-api'
 import type { AddressMatch } from '@/infrastructure/base-adresse/base-adresse-client'
 import { useSearchValue } from '@/infrastructure/router/navigation'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
-import { LoadingLines } from '@/presentation/components/loading-lines'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
+import {
+  FieldBones,
+  Skeleton,
+  SkeletonSuspense
+} from '@/presentation/components/skeleton'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { documentTitleFor } from '@/presentation/head/page-heads'
@@ -20,6 +24,7 @@ import { useTranslate } from '@/presentation/i18n/i18n-provider'
 import { AddressField } from './address-field'
 import { CommuneSeats } from './commune-seats'
 import { useFindMyDeputyData } from './find-my-deputy-loader'
+import { SeatCardSkeleton } from './find-my-deputy-page-skeleton'
 import { SeatCard } from './seat-card'
 import { useSeatAtAddress } from './use-seat-at-address'
 
@@ -93,7 +98,11 @@ const SplitCommuneAnswer: React.FC<{
           {translate('findMyDeputy.address.privacy')}
         </p>
       </RecordCard>
-      {seatAtAddress.status === 'locating' && <LoadingLines lines={3} />}
+      {seatAtAddress.status === 'locating' && (
+        <Skeleton>
+          <SeatCardSkeleton />
+        </Skeleton>
+      )}
       {seatAtAddress.status === 'failed' && (
         <DatasetFailure error={seatAtAddress.error} />
       )}
@@ -103,12 +112,14 @@ const SplitCommuneAnswer: React.FC<{
         </p>
       )}
       {seatAtAddress.status === 'located' && address !== null && (
-        <SeatCard
-          deputies={directory.deputies}
-          groups={directory.groups}
-          place={address.label}
-          seat={seatAtAddress.seat}
-        />
+        <ViewTransition default='none' enter='fade-reveal'>
+          <SeatCard
+            deputies={directory.deputies}
+            groups={directory.groups}
+            place={address.label}
+            seat={seatAtAddress.seat}
+          />
+        </ViewTransition>
       )}
       <RecordCard
         heading={translate('findMyDeputy.split.title', {
@@ -167,12 +178,16 @@ const Finder: React.FC = () => {
     <>
       <RecordCard heading={translate('findMyDeputy.commune.title')}>
         {isReadingChosenCommune ? (
-          <LoadingLines lines={2} />
+          <Skeleton>
+            <FieldBones />
+          </Skeleton>
         ) : (
-          <CommuneField
-            initialQuery={commune?.name}
-            onSelect={(chosen) => setCommuneCode(chosen.code)}
-          />
+          <ViewTransition default='none' enter='fade-reveal'>
+            <CommuneField
+              initialQuery={commune?.name}
+              onSelect={(chosen) => setCommuneCode(chosen.code)}
+            />
+          </ViewTransition>
         )}
         <p className='record-note'>{translate('findMyDeputy.commune.note')}</p>
       </RecordCard>
@@ -187,9 +202,9 @@ const Finder: React.FC = () => {
           </p>
         )}
       {commune !== null && (
-        <Suspense fallback={<LoadingLines lines={4} />}>
+        <SkeletonSuspense skeleton={<SeatCardSkeleton />}>
           <CommuneAnswer commune={commune} key={commune.code} />
-        </Suspense>
+        </SkeletonSuspense>
       )}
     </>
   )
