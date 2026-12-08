@@ -30,7 +30,10 @@
     display: inline-flex
     margin-bottom: calc(-1 * var(--stroke-hair))
     min-height: var(--control-height)
+    // The open tab's accent is clipped to the tab's rounded corners, as the inset edge it stands for was.
+    overflow: clip
     padding: 0 var(--space-m)
+    position: relative
     text-box: trim-both cap alphabetic
     transition: background-color var(--transition-fast, 0s) var(--ease-out), color var(--transition-fast, 0s) var(--ease-out)
 
@@ -44,9 +47,20 @@
     &[data-selected]
       background: var(--card)
       border-color: var(--rule-strong)
-      box-shadow: var(--selected-edge)
       color: var(--ink)
       cursor: default
 
     @include layout.container-narrow(layout.$wide-screen)
       padding: 0 var(--space-s)
+
+  // The open tab's accent along its top edge: the one piece that slides along the row to the tab chosen.
+  .divider-tab-open
+    background: var(--accent)
+    block-size: var(--stroke-selected)
+    inset: 0 0 auto
+    position: absolute
+
+// The accent sliding from one tab to the next, at the pace of a control.
+::view-transition-group(.tab-slides)
+  animation-duration: var(--transition-base)
+  animation-timing-function: var(--ease-out)

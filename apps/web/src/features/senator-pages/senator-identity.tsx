@@ -13,6 +13,7 @@ import { paths } from '@/infrastructure/router/navigation'
 import { BackLink } from '@/presentation/components/back-link'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
+import { TravellingName } from '@/presentation/components/travelling-name'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
@@ -40,7 +41,11 @@ export const SenatorIntro: React.FC<{ identity: SenatorIdentity }> = ({
           {translate('senator.allSenators')}
         </BackLink>
       }
-      title={senatorFullNameOf(senator)}
+      title={
+        <TravellingName travelKey={`senator-${senator.id}`}>
+          {senatorFullNameOf(senator)}
+        </TravellingName>
+      }
     >
       <div className='senator-facts'>
         <GroupLabel group={group} length='full' />

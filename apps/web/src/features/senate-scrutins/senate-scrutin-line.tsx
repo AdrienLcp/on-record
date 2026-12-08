@@ -3,6 +3,7 @@ import type React from 'react'
 import type { SenateScrutinSummary } from '@on-record/protocol/senate/senate-scrutin'
 
 import { ScrutinRegisterLine } from '@/features/scrutins/scrutin-register-line'
+import { scrutinSubjectText } from '@/features/scrutins/scrutin-subject-text'
 import { senateScrutinPathFor } from '@/infrastructure/router/navigation'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
@@ -22,6 +23,7 @@ export const SenateScrutinLine: React.FC<SenateScrutinLineProps> = ({
   scrutin
 }) => {
   const translate = useTranslate()
+  const title = senateScrutinTitleOf(scrutin.title)
 
   return (
     <ScrutinRegisterLine
@@ -34,8 +36,12 @@ export const SenateScrutinLine: React.FC<SenateScrutinLineProps> = ({
         number: scrutin.number,
         session: scrutin.session
       })}
-      title={senateScrutinTitleOf(scrutin.title)}
+      title={title}
       totals={scrutin.totals}
+      travelling={{
+        key: `senate-scrutin-${scrutin.id}`,
+        text: scrutinSubjectText({ title, translate })
+      }}
     >
       {children}
     </ScrutinRegisterLine>

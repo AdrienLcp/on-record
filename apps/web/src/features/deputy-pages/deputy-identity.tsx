@@ -13,6 +13,7 @@ import { groupPathFor, paths } from '@/infrastructure/router/navigation'
 import { BackLink } from '@/presentation/components/back-link'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
+import { TravellingName } from '@/presentation/components/travelling-name'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
@@ -38,7 +39,11 @@ export const DeputyIntro: React.FC<{ identity: DeputyIdentity }> = ({
           {translate('deputy.allDeputies')}
         </BackLink>
       }
-      title={fullNameOf(deputy)}
+      title={
+        <TravellingName travelKey={`deputy-${deputy.id}`}>
+          {fullNameOf(deputy)}
+        </TravellingName>
+      }
     >
       <div className='deputy-facts'>
         <GroupLabel group={group} length='full' />

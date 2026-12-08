@@ -5,6 +5,11 @@ import type { ScrutinOutcome } from '@on-record/protocol/votes/scrutin-outcome'
 import type { VoteTotals } from '@on-record/protocol/votes/vote-totals'
 
 import { dateOfDay } from '@/infrastructure/dates'
+import {
+  type TravellingTitle,
+  travellingTo
+} from '@/infrastructure/router/travelling-title'
+import { TravellingName } from '@/presentation/components/travelling-name'
 import { Link } from '@/presentation/components/ui/link'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
@@ -29,6 +34,8 @@ type ScrutinRegisterLineProps = {
   reference: string
   title: ScrutinTitle
   totals: VoteTotals
+  /** The name handed to the scrutin's page, which flies into its title. */
+  travelling: TravellingTitle
 }
 
 /**
@@ -45,7 +52,8 @@ export const ScrutinRegisterLine: React.FC<ScrutinRegisterLineProps> = ({
   outcome,
   reference,
   title,
-  totals
+  totals,
+  travelling
 }) => {
   const translate = useTranslate()
 
@@ -63,8 +71,14 @@ export const ScrutinRegisterLine: React.FC<ScrutinRegisterLineProps> = ({
         </span>
       </p>
       <h3 className='scrutin-line-title'>
-        <Link className='scrutin-line-link' href={href}>
-          {name ?? <ScrutinSubject title={title} />}
+        <Link
+          className='scrutin-line-link'
+          href={href}
+          routerOptions={travellingTo(travelling)}
+        >
+          <TravellingName travelKey={travelling.key}>
+            {name ?? <ScrutinSubject title={title} />}
+          </TravellingName>
         </Link>
       </h3>
       <ScrutinTitleDetail title={title} />

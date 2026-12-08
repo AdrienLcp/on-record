@@ -14,8 +14,11 @@
     gap: inherit
     min-width: 0
 
-  // A skeleton the navigation already showed for a beat stands at once.
-  .skeleton-shown .skeleton
+  // A skeleton the navigation already showed for a beat stands at once, and
+  // so does one holding the title its link handed over: that title is the
+  // picture landing from the press, and a beat would hide it mid-flight.
+  .skeleton-shown .skeleton,
+  .skeleton:has(.travelling-name)
     animation: none
 
   .text-bone

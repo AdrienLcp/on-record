@@ -17,11 +17,13 @@ import {
   deputiesPathFor,
   groupPathFor
 } from '@/infrastructure/router/navigation'
+import { travellingTo } from '@/infrastructure/router/travelling-title'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
 import { SkeletonSuspense } from '@/presentation/components/skeleton'
+import { TravellingName } from '@/presentation/components/travelling-name'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { documentTitleFor } from '@/presentation/head/page-heads'
@@ -42,8 +44,16 @@ const GroupEntry: React.FC<{ group: Group; memberCount: number | null }> = ({
   return (
     <div className='group-entry'>
       <span className='group-entry-name'>
-        <TextLink href={groupPathFor(group.id)}>
-          <GroupLabel group={group} length='full' />
+        <TextLink
+          href={groupPathFor(group.id)}
+          routerOptions={travellingTo({
+            key: `group-${group.id}`,
+            text: group.name
+          })}
+        >
+          <TravellingName travelKey={`group-${group.id}`}>
+            <GroupLabel group={group} length='full' />
+          </TravellingName>
         </TextLink>
         <span className='group-entry-acronym'>{group.shortName}</span>
       </span>

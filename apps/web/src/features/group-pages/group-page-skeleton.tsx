@@ -15,6 +15,7 @@ import {
   TabBones,
   TextBones
 } from '@/presentation/components/skeleton'
+import { ArrivingTitle } from '@/presentation/components/travelling-name'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import { CAST_POSITIONS } from './group-votes'
@@ -104,7 +105,7 @@ export const GroupDossierSkeleton: React.FC = () => {
           </BackLink>
         }
         lead={translate('group.lead')}
-        title={<TextBones />}
+        title={<ArrivingTitle fallback={<TextBones />} />}
       >
         <div className='group-facts'>
           <span>

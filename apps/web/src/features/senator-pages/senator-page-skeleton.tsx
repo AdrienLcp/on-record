@@ -12,6 +12,7 @@ import {
   Skeleton,
   TextBones
 } from '@/presentation/components/skeleton'
+import { ArrivingTitle } from '@/presentation/components/travelling-name'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import './senator-identity.sass'
@@ -48,7 +49,7 @@ export const SenatorDossierSkeleton: React.FC = () => {
             {translate('senator.allSenators')}
           </BackLink>
         }
-        title={<TextBones />}
+        title={<ArrivingTitle fallback={<TextBones />} />}
       >
         <div className='senator-facts'>
           <span>

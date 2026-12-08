@@ -16,6 +16,7 @@ import {
   TabBones,
   TextBones
 } from '@/presentation/components/skeleton'
+import { ArrivingTitle } from '@/presentation/components/travelling-name'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import './deputy-amendment-list.sass'
@@ -119,7 +120,7 @@ export const DeputyDossierSkeleton: React.FC = () => {
             {translate('deputy.allDeputies')}
           </BackLink>
         }
-        title={<TextBones />}
+        title={<ArrivingTitle fallback={<TextBones />} />}
       >
         <div className='deputy-facts'>
           <span>

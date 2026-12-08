@@ -13,6 +13,7 @@ import { DatasetFailure } from '@/presentation/components/dataset-failure'
 import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { SkeletonSuspense } from '@/presentation/components/skeleton'
+import { TravellingName } from '@/presentation/components/travelling-name'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { documentTitleFor } from '@/presentation/head/page-heads'
@@ -39,7 +40,11 @@ const GroupIntro: React.FC<{ identity: GroupIdentity }> = ({ identity }) => {
         <BackLink href={paths.groups}>{translate('group.allGroups')}</BackLink>
       }
       lead={translate('group.lead')}
-      title={group.name}
+      title={
+        <TravellingName travelKey={`group-${group.id}`}>
+          {group.name}
+        </TravellingName>
+      }
     >
       <div className='group-facts'>
         <GroupLabel group={group} />

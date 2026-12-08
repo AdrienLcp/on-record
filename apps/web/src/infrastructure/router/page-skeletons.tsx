@@ -18,6 +18,10 @@ import { SenatorPageSkeleton } from '@/features/senator-pages/senator-page-skele
 import { SenatorsPageSkeleton } from '@/features/senator-pages/senators-page-skeleton'
 import { VoteMatchPageSkeleton } from '@/features/vote-match-page/vote-match-page-skeleton'
 import { paths, type RoutedPath } from '@/infrastructure/router/navigation'
+import {
+  PendingTitleContext,
+  travellingTitleOf
+} from '@/infrastructure/router/travelling-title'
 
 /** What a page's skeleton may read before its page: the query its address carries. */
 export type PageSkeletonProps = {
@@ -54,8 +58,9 @@ const routedPathOf = (pathname: string): RoutedPath | undefined =>
 /** The skeleton of the page at `location`; `null` for an address with no page. */
 export const pageSkeletonOf = ({
   pathname,
-  search
-}: Pick<Location, 'pathname' | 'search'>): React.ReactNode => {
+  search,
+  state
+}: Pick<Location, 'pathname' | 'search' | 'state'>): React.ReactNode => {
   const path = routedPathOf(pathname)
 
   if (path === undefined) {
@@ -64,7 +69,11 @@ export const pageSkeletonOf = ({
 
   const Skeleton = skeletonOf[path]
 
-  return <Skeleton search={new URLSearchParams(search)} />
+  return (
+    <PendingTitleContext value={travellingTitleOf(state)}>
+      <Skeleton search={new URLSearchParams(search)} />
+    </PendingTitleContext>
+  )
 }
 
 /**

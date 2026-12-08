@@ -26,6 +26,7 @@ import {
   deputyPathFor,
   useSearchValue
 } from '@/infrastructure/router/navigation'
+import { travellingTo } from '@/infrastructure/router/travelling-title'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
 import { FilterBar } from '@/presentation/components/filter-bar'
 import { Main } from '@/presentation/components/main'
@@ -33,6 +34,7 @@ import { PageIntro } from '@/presentation/components/page-intro'
 import { ProgressiveList } from '@/presentation/components/progressive-list'
 import { RecordCard } from '@/presentation/components/record-card'
 import { SkeletonSuspense } from '@/presentation/components/skeleton'
+import { TravellingName } from '@/presentation/components/travelling-name'
 import { Link } from '@/presentation/components/ui/link'
 import { SearchField } from '@/presentation/components/ui/search-field'
 import { Select, SelectItem } from '@/presentation/components/ui/select'
@@ -67,8 +69,17 @@ const DeputyLine: React.FC<DeputyLineProps> = ({ deputy, group }) => {
 
   return (
     <div className='deputy-line'>
-      <Link className='deputy-line-name' href={deputyPathFor(deputy.id)}>
-        {fullNameOf(deputy)}
+      <Link
+        className='deputy-line-name'
+        href={deputyPathFor(deputy.id)}
+        routerOptions={travellingTo({
+          key: `deputy-${deputy.id}`,
+          text: fullNameOf(deputy)
+        })}
+      >
+        <TravellingName travelKey={`deputy-${deputy.id}`}>
+          {fullNameOf(deputy)}
+        </TravellingName>
       </Link>
       <GroupLabel group={group} />
       <span className='deputy-line-seat'>

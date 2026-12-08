@@ -31,6 +31,7 @@ import { Main } from '@/presentation/components/main'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
 import { SkeletonSuspense } from '@/presentation/components/skeleton'
+import { TravellingName } from '@/presentation/components/travelling-name'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import {
@@ -244,7 +245,11 @@ const ScrutinRecord: React.FC = () => {
             {translate('scrutin.allScrutins')}
           </BackLink>
         }
-        title={<TextName summarisedFile={summarisedFile} title={title} />}
+        title={
+          <TravellingName travelKey={`scrutin-${record.number}`}>
+            <TextName summarisedFile={summarisedFile} title={title} />
+          </TravellingName>
+        }
       >
         <p className='scrutin-reference'>
           <span>

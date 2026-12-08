@@ -12,6 +12,7 @@ import {
   Skeleton,
   TextBones
 } from '@/presentation/components/skeleton'
+import { ArrivingTitle } from '@/presentation/components/travelling-name'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import './nominal-list.sass'
@@ -65,7 +66,7 @@ export const ScrutinRecordSkeleton: React.FC = () => {
             {translate('scrutin.allScrutins')}
           </BackLink>
         }
-        title={<TextBones />}
+        title={<ArrivingTitle fallback={<TextBones />} />}
       >
         <p className='scrutin-reference'>
           <span>

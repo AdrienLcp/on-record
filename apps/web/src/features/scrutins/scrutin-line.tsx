@@ -3,7 +3,7 @@ import type React from 'react'
 import type { ScrutinSummary } from '@on-record/protocol/assembly/scrutin'
 
 import { summarisedFileOf } from '@/features/text-summaries/summarised-text'
-import { TextName } from '@/features/text-summaries/text-name'
+import { TextName, textNameOf } from '@/features/text-summaries/text-name'
 import { scrutinPathFor } from '@/infrastructure/router/navigation'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
@@ -38,6 +38,14 @@ export const ScrutinLine: React.FC<ScrutinLineProps> = ({
       reference={translate('scrutin.reference', { number: scrutin.number })}
       title={title}
       totals={scrutin.totals}
+      travelling={{
+        key: `scrutin-${scrutin.number}`,
+        text: textNameOf({
+          summarisedFile: summarisedFileOf([scrutin]),
+          title,
+          translate
+        })
+      }}
     >
       {children}
     </ScrutinRegisterLine>

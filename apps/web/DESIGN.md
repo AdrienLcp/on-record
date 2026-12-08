@@ -183,6 +183,23 @@ takes the votes' shape), says _Chargement des données…_ in muted ink instead 
 The bones take their tint from `--bone`, mixed from the ink, since a bone
 sized by hidden text sets that text transparent.
 
+## Motion
+
+- **A name flies to its page.** A deputy's, a senator's or a group's name in
+  its directory, and a scrutin's name on any register line (the scrutins
+  page, a deputy's or a group's votes), travels into the title of the page it
+  opens and folds back on the way out: `TravellingName` on both ends, one name
+  per record (`deputy-${id}`), styled in `_page-motion.sass`. The link hands
+  the name over in the router's state (`travellingTo`), so the page's skeleton
+  draws the real title at once (`ArrivingTitle`) and the name lands on it
+  while the rest waits; a skeleton holding that name stands without its beat.
+- **The open divider tab slides** to the tab chosen: its accent is one piece
+  named per row (`divider-tab-open`), not a border on each tab.
+- **The theme opens as a circle** from the tab picked
+  (`startViewTransition` around the change, `data-theme-turns`).
+- **Reduced motion** stops all three (`@adrienlcp/styles`): the page still
+  swaps, unmoved.
+
 ## Copy rules carried by the design
 
 - Every page that counts votes carries the "only nominal votes" note.

@@ -1,0 +1,46 @@
+// Side-effect: what travels from one page to the next beyond the skeleton's
+// cross-fade, loaded once from globals.sass. The reduced-motion sheet of
+// @adrienlcp/styles stops every one of these: the page still swaps, unmoved.
+
+// One box however many lines it wraps on: a name broken over two lines as an
+// inline box is captured in pieces and lands across the words under it. A
+// box stops a link's underline at its edge, so it draws its own.
+.travelling-name
+  display: inline-block
+  text-decoration: inherit
+
+// A record's name carried from its line in a list to its page's title and
+// back, at the pace of a piece moved, above the pages changing around it. Both
+// pictures keep their proportions, pinned at the corner the words start from,
+// and the box clips them: stretched, a name set at one size reads as a smear
+// on its way to another. The two cross in the first half of the trip and the
+// words land as the new ones alone.
+::view-transition-group(.travelling)
+  animation-duration: var(--transition-unfold)
+  z-index: 2
+
+::view-transition-image-pair(.travelling)
+  overflow: clip
+
+::view-transition-old(.travelling),
+::view-transition-new(.travelling)
+  animation-duration: calc(var(--transition-unfold) * 0.5)
+  block-size: 100%
+  object-fit: cover
+  object-position: left top
+
+// The theme switched: the other scheme opens over the whole screen as a circle
+// from the choice pressed (`theme-switch.tsx`), the old one held still under
+// it. Eased in and out, its edge is seen travelling rather than covering the
+// screen at once.
+html[data-theme-turns]::view-transition-old(root)
+  animation: none
+
+html[data-theme-turns]::view-transition-new(root)
+  animation: theme-opens calc(var(--transition-base) * 2.5) cubic-bezier(0.55, 0, 0.35, 1) both
+
+@keyframes theme-opens
+  from
+    clip-path: circle(0 at var(--press-x, 100%) var(--press-y, 0%))
+  to
+    clip-path: circle(150vmax at var(--press-x, 100%) var(--press-y, 0%))
