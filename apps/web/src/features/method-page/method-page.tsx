@@ -1,8 +1,6 @@
 import type React from 'react'
 import { use } from 'react'
 
-import { PrinciplesList } from '@/features/principles/principles-list'
-import { OPEN_LICENCE_URL } from '@/features/sources/official-urls'
 import {
   isCataloguedSource,
   licenceOf
@@ -17,9 +15,9 @@ import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { documentTitleFor } from '@/presentation/head/page-heads'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
-import { RichText } from '@/presentation/i18n/rich-text'
 
 import { useMethodData } from './method-loader'
+import { MethodNotes } from './method-notes'
 import { SourceFilesSkeleton } from './method-page-skeleton'
 
 import './method-page.sass'
@@ -101,28 +99,7 @@ export const MethodPage: React.FC = () => {
         </SkeletonSuspense>
         <p className='record-note'>{translate('common.nominalOnly')}</p>
       </RecordCard>
-      <RecordCard heading={translate('method.groupPositionTitle')}>
-        <p className='method-prose'>{translate('method.groupPosition')}</p>
-      </RecordCard>
-      <RecordCard heading={translate('method.summariesTitle')}>
-        <p className='method-prose'>{translate('method.summaries')}</p>
-      </RecordCard>
-      <RecordCard heading={translate('method.principlesTitle')}>
-        <PrinciplesList />
-      </RecordCard>
-      <RecordCard heading={translate('method.licenceTitle')}>
-        <p className='method-prose'>
-          <RichText
-            parts={translate.rich('method.licence', {
-              licence: (children) => (
-                <TextLink href={OPEN_LICENCE_URL} key='licence' target='_blank'>
-                  {children}
-                </TextLink>
-              )
-            })}
-          />
-        </p>
-      </RecordCard>
+      <MethodNotes />
     </Main>
   )
 }

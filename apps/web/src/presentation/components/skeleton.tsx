@@ -6,6 +6,9 @@ import { RecordCard } from '@/presentation/components/record-card'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import './skeleton.sass'
+import './ui/field.sass'
+import './ui/toggle-button-group.sass'
+import './ui/toggle-chip-group.sass'
 
 /** Keys for blocks that stand for nothing in particular and never reorder. */
 const keysOf = (count: number): string[] =>
@@ -64,17 +67,27 @@ type TextBonesProps = {
 export const TextBones: React.FC<TextBonesProps> = ({ lines = 1 }) =>
   keysOf(lines).map((key) => <span className='text-bone' key={key} />)
 
+type InlineBoneProps = {
+  /** How much is still to come: a short code, a word or two, or a phrase (default: `words`). */
+  size?: 'short' | 'words' | 'phrase'
+}
+
+/** A few words still to come, inline: within known text, or as one fact of a row of them. */
+export const InlineBone: React.FC<InlineBoneProps> = ({ size = 'words' }) => (
+  <span className={`inline-bone ${size}`} />
+)
+
 type FieldBonesProps = {
   /** The class the real field carries beside `field`, for its width. */
   className?: string
+  /** The field's label, known before any data; a block stands in for it when left out. */
+  label?: string
 }
 
 /** A labelled field: its label and its box. */
-export const FieldBones: React.FC<FieldBonesProps> = ({ className }) => (
+export const FieldBones: React.FC<FieldBonesProps> = ({ className, label }) => (
   <div className={className === undefined ? 'field' : `field ${className}`}>
-    <span className='field-label'>
-      <TextBones />
-    </span>
+    <span className='field-label'>{label ?? <TextBones />}</span>
     <span className='control-bone' />
   </div>
 )
@@ -82,42 +95,39 @@ export const FieldBones: React.FC<FieldBonesProps> = ({ className }) => (
 type TabBonesProps = {
   /** The classes the real tab row carries beside `divider-tabs`, such as `large`. */
   className?: string
-  count: number
+  /** The tabs' own labels, known before any data: each bone takes its tab's width. */
+  labels: readonly string[]
 }
 
-/** A row of divider tabs over their rule. */
-export const TabBones: React.FC<TabBonesProps> = ({ className, count }) => (
+/** A row of divider tabs over their rule, each as wide as its label makes it. */
+export const TabBones: React.FC<TabBonesProps> = ({ className, labels }) => (
   <div
     className={
       className === undefined ? 'divider-tabs' : `divider-tabs ${className}`
     }
   >
-    {keysOf(count).map((key) => (
-      <span className='tab-bone' key={key} />
+    {labels.map((label) => (
+      <span className='tab-bone' key={label}>
+        {label}
+      </span>
     ))}
   </div>
 )
 
-type ChipBonesProps = {
-  /** How many chips the row holds (default: `5`). */
-  count?: number
+type ChipBoneProps = {
+  /** What the real chip holds, its label known before any data: kept for its width, hidden. */
+  children: React.ReactNode
+  /** The class the real chip carries beside `toggle-chip`, such as `others-chip`. */
+  className?: string
 }
 
-/** A labelled row of toggle chips, and the status line under it. */
-export const ChipBones: React.FC<ChipBonesProps> = ({ count = 5 }) => (
-  <div className='chip-bones'>
-    <span className='chip-bones-label'>
-      <TextBones />
-    </span>
-    <span className='chip-bones-row'>
-      {keysOf(count).map((key) => (
-        <span className='control-bone' key={key} />
-      ))}
-    </span>
-    <span className='chip-bones-status'>
-      <TextBones />
-    </span>
-  </div>
+/** A toggle chip still to come, as wide as what it holds makes it. */
+export const ChipBone: React.FC<ChipBoneProps> = ({ children, className }) => (
+  <span
+    className={className === undefined ? 'chip-bone' : `chip-bone ${className}`}
+  >
+    {children}
+  </span>
 )
 
 type RuledBonesProps = {
@@ -141,6 +151,16 @@ export const RuledBones: React.FC<RuledBonesProps> = ({
   </ul>
 )
 
+/**
+ * The wait in words, in muted ink where content of a shape not known yet will
+ * stand: a list that may hold one line or none gets no rows to promise.
+ */
+export const LoadingWords: React.FC = () => {
+  const translate = useTranslate()
+
+  return <p className='loading-words'>{translate('common.loading')}</p>
+}
+
 type CardBonesProps = {
   children?: React.ReactNode
   className?: string
@@ -148,13 +168,13 @@ type CardBonesProps = {
   heading?: React.ReactNode
 }
 
-/** A record card whose heading or body is still to come. */
+/** A record card whose heading or body is still to come; its body said in words unless given. */
 export const CardBones: React.FC<CardBonesProps> = ({
   children,
   className,
   heading
 }) => (
   <RecordCard className={className} heading={heading ?? <TextBones />}>
-    {children ?? <RuledBones entries={4} />}
+    {children ?? <LoadingWords />}
   </RecordCard>
 )

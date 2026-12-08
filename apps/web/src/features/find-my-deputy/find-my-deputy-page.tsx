@@ -13,10 +13,10 @@ import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
 import {
   FieldBones,
+  LoadingWords,
   Skeleton,
   SkeletonSuspense
 } from '@/presentation/components/skeleton'
-import { TextLink } from '@/presentation/components/ui/text-link'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { documentTitleFor } from '@/presentation/head/page-heads'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
@@ -25,56 +25,11 @@ import { AddressField } from './address-field'
 import { CommuneSeats } from './commune-seats'
 import { useFindMyDeputyData } from './find-my-deputy-loader'
 import { SeatCardSkeleton } from './find-my-deputy-page-skeleton'
+import { FinderSources } from './finder-sources'
 import { SeatCard } from './seat-card'
 import { useSeatAtAddress } from './use-seat-at-address'
 
 import './find-my-deputy-page.sass'
-
-/** The files this page reads, each cited where it is used. */
-const FINDER_SOURCES = [
-  {
-    key: 'communeTable',
-    url: 'https://www.data.gouv.fr/datasets/circonscriptions-legislatives-table-de-correspondance-des-communes-et-des-cantons-pour-les-elections-legislatives-de-2012-et-sa-mise-a-jour-pour-les-elections-legislatives-2017/'
-  },
-  {
-    key: 'communes',
-    url: 'https://www.insee.fr/fr/information/8740218'
-  },
-  {
-    key: 'postcodes',
-    url: 'https://www.data.gouv.fr/datasets/base-officielle-des-codes-postaux/'
-  },
-  {
-    key: 'contours',
-    url: 'https://www.data.gouv.fr/datasets/contours-geographiques-des-circonscriptions-legislatives/'
-  },
-  {
-    key: 'addresses',
-    url: 'https://adresse.data.gouv.fr/'
-  }
-] as const
-
-const FinderSources: React.FC = () => {
-  const translate = useTranslate()
-
-  return (
-    <RecordCard
-      className='finder-sources'
-      heading={translate('findMyDeputy.sources.title')}
-    >
-      <ul className='ruled-list'>
-        {FINDER_SOURCES.map(({ key, url }) => (
-          <li key={key}>
-            <TextLink href={url} target='_blank'>
-              {translate(`findMyDeputy.sources.${key}`)}
-            </TextLink>
-          </li>
-        ))}
-      </ul>
-      <p className='record-note'>{translate('findMyDeputy.sources.licence')}</p>
-    </RecordCard>
-  )
-}
 
 const SplitCommuneAnswer: React.FC<{
   commune: Commune
@@ -179,7 +134,7 @@ const Finder: React.FC = () => {
       <RecordCard heading={translate('findMyDeputy.commune.title')}>
         {isReadingChosenCommune ? (
           <Skeleton>
-            <FieldBones />
+            <FieldBones label={translate('communes.label')} />
           </Skeleton>
         ) : (
           <ViewTransition default='none' enter='fade-reveal'>
@@ -202,7 +157,11 @@ const Finder: React.FC = () => {
           </p>
         )}
       {commune !== null && (
-        <SkeletonSuspense skeleton={<SeatCardSkeleton />}>
+        <SkeletonSuspense
+          skeleton={
+            isSplitCommune(commune) ? <LoadingWords /> : <SeatCardSkeleton />
+          }
+        >
           <CommuneAnswer commune={commune} key={commune.code} />
         </SkeletonSuspense>
       )}

@@ -21,6 +21,9 @@
     --underline-accent: color-mix(in oklab, var(--accent) 45%, transparent)
     --underline-soft: color-mix(in oklab, currentColor 40%, transparent)
     --accent-pressed: color-mix(in oklab, var(--accent) 78%, var(--ink))
+    // A skeleton's blocks, tinted from the ink rather than their own colour: a bone sized by hidden text sets that text transparent.
+    --bone: color-mix(in oklab, var(--ink) 9%, transparent)
+    --bone-sheen: color-mix(in oklab, var(--ink) 8%, transparent)
 
     --vote-for: light-dark(oklch(57.5% 0.163 255.5), oklch(62.2% 0.161 255))
     --vote-against: light-dark(oklch(63.6% 0.175 40.6), oklch(62.2% 0.173 40.1))

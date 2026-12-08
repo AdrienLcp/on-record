@@ -49,6 +49,13 @@ export const GROUP_POSITIONS = [
   'none'
 ] as const satisfies readonly GroupPosition[]
 
+/** Always listed, even at zero: a group that never abstained says something too. */
+export const CAST_POSITIONS = [
+  'for',
+  'abstention',
+  'against'
+] as const satisfies readonly GroupPosition[]
+
 export type PositionFilter = 'all' | GroupPosition
 
 export const POSITION_FILTERS = [

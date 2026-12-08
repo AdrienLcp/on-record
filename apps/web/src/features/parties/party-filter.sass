@@ -24,11 +24,20 @@
 
       color: var(--ink-soft)
 
+    // A short name and a count still to come, as wide as the ones the groups carry.
+    .group-name-bone
+      display: inline-block
+      width: 4.5em
+
+    .group-count-bone
+      display: inline-block
+      width: 0.6em
+
     // A chip that starts a line lets its separator hang past the group's edge, where it is clipped.
     .toggle-chips
       clip-path: inset(-100vh -100vw -100vh calc(-1 * (focus.$ring-offset + focus.$ring-width)))
 
-    .toggle-chip:has(+ .others-chip)
+    :is(.toggle-chip, .chip-bone):has(+ .others-chip)
       @include layout.container-wide(layout.$wide-screen)
         margin-inline-end: var(--space-s)
 
@@ -53,4 +62,7 @@
       flex-wrap: wrap
       gap: 0 var(--space-s)
       min-height: var(--control-height)
+
+      .text-bone
+        width: 14rem
 

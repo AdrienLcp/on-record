@@ -10,16 +10,17 @@ import { TextLink } from '@/presentation/components/ui/text-link'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import {
+  CAST_POSITIONS,
   censureSupportOf,
   GROUP_POSITIONS,
+  type GroupPosition,
   type GroupVoteLine,
   solemnPositionCountsOf
 } from './group-votes'
 
 import './group-positions.sass'
 
-/** Always listed, even at zero: a group that never abstained says something too. */
-const CAST_POSITIONS = new Set(['for', 'abstention', 'against'])
+const IS_CAST = new Set<GroupPosition>(CAST_POSITIONS)
 
 type GroupPositionsProps = {
   groupId: OrganId
@@ -55,8 +56,7 @@ const SolemnPositions: React.FC<GroupPositionsProps> = ({ groupId, lines }) => {
           />
           <ul className='position-counts'>
             {GROUP_POSITIONS.filter(
-              (position) =>
-                CAST_POSITIONS.has(position) || byPosition[position] > 0
+              (position) => IS_CAST.has(position) || byPosition[position] > 0
             ).map((position) => (
               <li className='position-count' key={position}>
                 {position === 'none' ? (

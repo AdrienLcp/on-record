@@ -168,6 +168,18 @@ shows nothing, and the content fades in over it before it fades out
 `@adrienlcp/styles`), so the place never dims. A change
 to a page's layout changes its skeleton in the same commit.
 
+A skeleton draws only what the page will have. Words a page knows without
+data stand as they are: headings, labels, tab and chip names (each bone
+sized by its own hidden label), the method and legal pages whole
+(`method-notes.tsx`, `legal-notes.tsx`), a vote match question's topic, and
+whatever the address asks for (`PageSkeletonProps.search`: the comparison's
+view, kind and agreement, the match's step). A figure every record has keeps
+its row as a block; a list a filter may empty, or a region whose shape the
+record decides (a censure motion against a text, a result with nothing to
+rank), says _Chargement des données…_ in muted ink instead of promising rows.
+The bones take their tint from `--bone`, mixed from the ink, since a bone
+sized by hidden text sets that text transparent.
+
 ## Copy rules carried by the design
 
 - Every page that counts votes carries the "only nominal votes" note.

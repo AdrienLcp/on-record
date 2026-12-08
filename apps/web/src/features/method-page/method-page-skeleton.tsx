@@ -1,27 +1,48 @@
 import type React from 'react'
 
+import { CATALOGUED_SOURCES } from '@/features/sources/source-catalogue'
 import { PageIntro } from '@/presentation/components/page-intro'
 import {
   CardBones,
-  RuledBones,
+  InlineBone,
   Skeleton,
   TextBones
 } from '@/presentation/components/skeleton'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
+import { MethodNotes } from './method-notes'
+
 import './method-page.sass'
 
-/** The date of the data and the files read, while the catalogue downloads. */
-export const SourceFilesSkeleton: React.FC = () => (
-  <>
-    <p>
-      <TextBones />
-    </p>
-    <RuledBones entries={3} entryLines={3} />
-  </>
-)
+/** The date of the data and the files read, one row per catalogued file, while the catalogue downloads. */
+export const SourceFilesSkeleton: React.FC = () => {
+  const translate = useTranslate()
 
-/** The method page while its chunk downloads. */
+  return (
+    <>
+      <p>
+        <TextBones />
+      </p>
+      <ul className='ruled-list source-files'>
+        {CATALOGUED_SOURCES.map((source) => (
+          <li className='source-file' key={source}>
+            <span className='source-name'>
+              {translate(`method.source.names.${source}`)}
+            </span>
+            <span className='source-url'>
+              <InlineBone />
+            </span>
+            <span className='source-date'>
+              <InlineBone size='phrase' />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/** The method page while its chunk downloads: the notes need no data, so they stand as they are. */
 export const MethodPageSkeleton: React.FC = () => {
   const translate = useTranslate()
 
@@ -34,12 +55,9 @@ export const MethodPageSkeleton: React.FC = () => {
       <Skeleton>
         <CardBones heading={translate('method.sourcesTitle')}>
           <SourceFilesSkeleton />
+          <p className='record-note'>{translate('common.nominalOnly')}</p>
         </CardBones>
-        <CardBones heading={translate('method.groupPositionTitle')}>
-          <p className='method-prose'>
-            <TextBones lines={4} />
-          </p>
-        </CardBones>
+        <MethodNotes />
       </Skeleton>
     </div>
   )

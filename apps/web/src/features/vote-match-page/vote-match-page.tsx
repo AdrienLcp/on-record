@@ -21,11 +21,12 @@ import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import { FindMyDeputyCard } from './find-my-deputy-card'
 import { useVoteMatchData } from './vote-match-loader'
-import { LatestMajorVotesSkeleton } from './vote-match-page-skeleton'
+import {
+  LATEST_COUNT,
+  LatestMajorVotesSkeleton
+} from './vote-match-page-skeleton'
 
 import './vote-match-page.sass'
-
-const LATEST_COUNT = 5
 
 const LatestMajorVotes: React.FC<{
   highlights: Promise<Result<Highlights, DatasetError>>

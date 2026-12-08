@@ -1,22 +1,14 @@
 import type React from 'react'
 
 import { PageIntro } from '@/presentation/components/page-intro'
-import {
-  CardBones,
-  Skeleton,
-  TextBones
-} from '@/presentation/components/skeleton'
+import { Skeleton } from '@/presentation/components/skeleton'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
+
+import { LegalNotes } from './legal-notes'
 
 import './legal-page.sass'
 
-const HEADINGS = [
-  'legal.publisher.heading',
-  'legal.host.heading',
-  'legal.officials.heading'
-] as const
-
-/** The legal page while its chunk downloads. */
+/** The legal page while its chunk downloads: its sections need no data, so they stand as they are. */
 export const LegalPageSkeleton: React.FC = () => {
   const translate = useTranslate()
 
@@ -27,13 +19,7 @@ export const LegalPageSkeleton: React.FC = () => {
         title={translate('legal.title')}
       />
       <Skeleton>
-        {HEADINGS.map((heading) => (
-          <CardBones heading={translate(heading)} key={heading}>
-            <p className='legal-prose'>
-              <TextBones lines={3} />
-            </p>
-          </CardBones>
-        ))}
+        <LegalNotes />
       </Skeleton>
     </div>
   )

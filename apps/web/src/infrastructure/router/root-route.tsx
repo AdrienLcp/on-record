@@ -4,7 +4,7 @@ import {
   useSlowNavigation
 } from '@adrienlcp/react-router'
 import type React from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, ViewTransition } from 'react'
 import {
   type Location,
   Outlet,
@@ -81,21 +81,22 @@ export const RootRoute: React.FC = () => {
   const skeletonShown = useSkeletonShown()
 
   return (
-    <AriaRouterProvider>
-      <AppShell footer={<SiteFooter meta={meta} />} header={<SiteHeader />}>
-        <div
-          className={
-            skeletonShown ? 'page-outlet skeleton-shown' : 'page-outlet'
-          }
-        >
-          <NavigationStage
-            skeletonOf={({ pathname }) => pageSkeletonOf(pathname)}
+    // Fades in over the cold load's skeleton (`RouteFallback`) as it replaces it.
+    <ViewTransition default='none' enter='fade-reveal'>
+      <AriaRouterProvider>
+        <AppShell footer={<SiteFooter meta={meta} />} header={<SiteHeader />}>
+          <div
+            className={
+              skeletonShown ? 'page-outlet skeleton-shown' : 'page-outlet'
+            }
           >
-            <Outlet />
-          </NavigationStage>
-        </div>
-      </AppShell>
-      <ScrollRestoration getKey={scrollKeyOf} />
-    </AriaRouterProvider>
+            <NavigationStage skeletonOf={pageSkeletonOf}>
+              <Outlet />
+            </NavigationStage>
+          </div>
+        </AppShell>
+        <ScrollRestoration getKey={scrollKeyOf} />
+      </AriaRouterProvider>
+    </ViewTransition>
   )
 }

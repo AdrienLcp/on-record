@@ -4,6 +4,7 @@ import { use } from 'react'
 import { usePartySelection } from '@/features/parties/use-party-selection'
 import {
   groupPathFor,
+  useCurrentSearch,
   useSearchValue
 } from '@/infrastructure/router/navigation'
 import { DatasetFailure } from '@/presentation/components/dataset-failure'
@@ -277,6 +278,7 @@ export const ComparePage: React.FC = () => {
     clears: ['agreement']
   })
   const view = parseComparedView(viewValue)
+  const search = useCurrentSearch()
 
   return (
     <Main className='compare-page'>
@@ -305,7 +307,7 @@ export const ComparePage: React.FC = () => {
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
-      <SkeletonSuspense skeleton={<ComparisonSkeleton />}>
+      <SkeletonSuspense skeleton={<ComparisonSkeleton search={search} />}>
         <ComparisonOrFailure view={view} />
       </SkeletonSuspense>
     </Main>

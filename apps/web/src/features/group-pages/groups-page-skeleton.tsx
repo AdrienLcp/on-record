@@ -1,27 +1,28 @@
 import type React from 'react'
 
+import { PartyFilterSkeleton } from '@/features/parties/party-filter-skeleton'
 import { RaceDisclosure } from '@/features/parties/race-disclosure'
 import { PageIntro } from '@/presentation/components/page-intro'
 import {
   CardBones,
-  ChipBones,
-  RuledBones,
+  LoadingWords,
   Skeleton
 } from '@/presentation/components/skeleton'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import './groups-page.sass'
 
-/** The filter and the register, while the groups download. */
+/** The filter and the register, while the groups download: the groups in words, a filter may leave none. */
 export const GroupRegisterSkeleton: React.FC = () => {
   const translate = useTranslate()
 
   return (
     <>
-      <ChipBones />
+      <PartyFilterSkeleton />
       <RaceDisclosure />
       <CardBones heading={translate('groups.sitting')}>
-        <RuledBones entries={8} entryLines={1} />
+        <LoadingWords />
+        <p className='record-note'>{translate('groups.colorNote')}</p>
       </CardBones>
     </>
   )

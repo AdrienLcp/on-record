@@ -1,5 +1,6 @@
 import type React from 'react'
-import { matchPath, useLocation } from 'react-router'
+import { ViewTransition } from 'react'
+import { type Location, matchPath, useLocation } from 'react-router'
 
 import { ComparePageSkeleton } from '@/features/compare-page/compare-page-skeleton'
 import { DeputiesPageSkeleton } from '@/features/deputy-pages/deputies-page-skeleton'
@@ -19,6 +20,12 @@ import { VoteMatchPageSkeleton } from '@/features/vote-match-page/vote-match-pag
 import { paths, type RoutedPath } from '@/infrastructure/router/navigation'
 import { AppShell } from '@/presentation/app-shell'
 import { SiteHeader } from '@/presentation/site-header'
+
+/** What a page's skeleton may read before its page: the query its address carries. */
+export type PageSkeletonProps = {
+  /** The query string of the address being opened, never the one being left. */
+  search: URLSearchParams
+}
 
 /**
  * What each page looks like before its chunk arrives. Imported statically,
@@ -41,13 +48,16 @@ const skeletonOf = {
   [paths.senator]: SenatorPageSkeleton,
   [paths.senators]: SenatorsPageSkeleton,
   [paths.voteMatch]: VoteMatchPageSkeleton
-} satisfies Record<RoutedPath, React.FC>
+} satisfies Record<RoutedPath, React.FC<PageSkeletonProps>>
 
 const routedPathOf = (pathname: string): RoutedPath | undefined =>
   Object.values(paths).find((path) => matchPath(path, pathname) !== null)
 
-/** The skeleton of the page at `pathname`; `null` for an address with no page. */
-export const pageSkeletonOf = (pathname: string): React.ReactNode => {
+/** The skeleton of the page at `location`; `null` for an address with no page. */
+export const pageSkeletonOf = ({
+  pathname,
+  search
+}: Pick<Location, 'pathname' | 'search'>): React.ReactNode => {
   const path = routedPathOf(pathname)
 
   if (path === undefined) {
@@ -56,15 +66,18 @@ export const pageSkeletonOf = (pathname: string): React.ReactNode => {
 
   const Skeleton = skeletonOf[path]
 
-  return <Skeleton />
+  return <Skeleton search={new URLSearchParams(search)} />
 }
 
 /**
  * The first page's skeleton under the site header, while its chunk downloads
- * on a cold load: the header the page arrives under is already in place.
+ * on a cold load: the header the page arrives under is already in place. The
+ * router swaps this whole tree for the root route's, and a view transition
+ * only runs at the top of what is removed or inserted, above any element: so
+ * this one leaves through its own, and the root route arrives through its own.
  */
 export const RouteFallback: React.FC = () => (
-  <AppShell header={<SiteHeader />}>
-    {pageSkeletonOf(useLocation().pathname)}
-  </AppShell>
+  <ViewTransition default='none' exit='fade-leave'>
+    <AppShell header={<SiteHeader />}>{pageSkeletonOf(useLocation())}</AppShell>
+  </ViewTransition>
 )

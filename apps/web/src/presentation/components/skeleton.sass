@@ -24,46 +24,70 @@
     &:last-child:not(:first-child)
       width: 60%
 
-  // Lines a phone wraps onto and a desk holds on one.
-  .narrow-bones
-    display: contents
+  // A heading still to come: its head row sizes it by content, which a bone has none of.
+  .record-card-heading:has(> .text-bone)
+    width: min(100%, 18rem)
 
-    @include layout.container-wide(layout.$wide-screen)
-      display: none
+  .inline-bone
+    @include skeleton.bone
+
+    display: inline-block
+    height: 0.75em
+    max-width: 100%
+    vertical-align: baseline
+    width: 10rem
+
+    &.short
+      width: 4rem
+
+    &.phrase
+      width: 15rem
+
+  // A bar of figures still to come, as tall as the vote bar.
+  .bar-bone
+    @include skeleton.bone
+
+    display: block
+    height: var(--space-s)
+
+  .loading-words
+    @include typography.small
+
+    color: var(--ink-soft)
 
   .control-bone
     @include skeleton.control(auto, var(--radius-m))
 
+  // Sized as `.divider-tab` is, by its label set in the tab's type and hidden.
   .tab-bone
     @include skeleton.bone(var(--radius-m) var(--radius-m) 0 0)
+    @include typography.label
 
-    display: block
-    height: var(--control-height)
-    width: 6.5rem
+    align-items: center
+    border: var(--stroke-hair) solid transparent
+    border-bottom: none
+    color: transparent
+    display: inline-flex
+    min-height: var(--control-height)
+    padding: 0 var(--space-m)
+    text-box: trim-both cap alphabetic
 
-  .chip-bones
-    display: flex
-    flex-direction: column
-    gap: var(--space-xs)
+    @include layout.container-narrow(layout.$wide-screen)
+      padding: 0 var(--space-s)
 
-    .chip-bones-label
-      @include typography.label
+  // Sized as `.toggle-chip` is, by what it holds set in the chip's type and hidden.
+  .chip-bone
+    @include skeleton.bone(var(--radius-m) var(--radius-m) var(--radius-s) var(--radius-s))
+    @include typography.label
 
-      width: 8rem
+    align-items: center
+    border: var(--stroke-hair) solid transparent
+    color: transparent
+    display: inline-flex
+    gap: var(--mark-gap)
+    min-height: var(--control-height)
+    padding: 0 var(--space-s)
+    text-box: trim-both cap alphabetic
 
-    .chip-bones-row
-      display: flex
-      flex-wrap: wrap
-      gap: var(--space-xs)
-
-      .control-bone
-        width: 10rem
-
-        &:nth-child(2n)
-          width: 13rem
-
-    .chip-bones-status
-      @include typography.small
-
-      width: 12rem
-
+    > *
+      visibility: hidden

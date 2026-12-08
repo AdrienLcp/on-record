@@ -40,3 +40,7 @@ export const isCataloguedSource = (id: string): id is CataloguedSourceId =>
 
 export const licenceOf = (id: CataloguedSourceId): SourceLicence =>
   SOURCE_LICENCES[id]
+
+/** Every catalogued source, one per file ingest reads: what the sources list holds. */
+export const CATALOGUED_SOURCES: readonly CataloguedSourceId[] =
+  Object.keys(SOURCE_LICENCES).filter(isCataloguedSource)

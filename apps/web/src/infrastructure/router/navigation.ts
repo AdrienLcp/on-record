@@ -156,6 +156,10 @@ export const useRouteData = <TLoader extends (...args: never[]) => unknown>() =>
 
 export const useCurrentPath = (): string => useLocation().pathname
 
+/** The current address's query, for a skeleton that draws what it asks for. */
+export const useCurrentSearch = (): URLSearchParams =>
+  new URLSearchParams(useLocation().search)
+
 /**
  * One filter kept in the URL: shareable, and restored by Back. Changing it
  * replaces the entry, so Back leaves the list instead of replaying each
