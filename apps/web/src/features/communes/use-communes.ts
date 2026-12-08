@@ -31,7 +31,7 @@ export const useCommunes = (isWanted: boolean): CommunesState => {
     const controller = new AbortController()
     setState({ status: 'loading' })
 
-    // A transition, so the field fades in over its skeleton.
+    // A transition, so the field fades in as its skeleton fades out.
     void fetchCommunes(controller.signal).then((communes) => {
       startTransition(() => {
         if (communes.status === 'success') {

@@ -162,10 +162,12 @@ dataset shows its part through `SkeletonSuspense`; a press to a page whose
 chunk is still downloading dims the link at once and, past 250ms, puts that
 page's skeleton up (`NavigationStage` from `@adrienlcp/react-router`, fed by
 `page-skeletons.tsx`), which is why the skeletons and their page stylesheets
-are imported statically. A skeleton fades in after a beat, so a fast answer
-shows nothing, and the content fades in over it before it fades out
-(`fade-reveal` / `fade-leave`, from `skeleton.view-transitions` in
-`@adrienlcp/styles`), so the place never dims. A change
+are imported statically. On a cold load the root route is its own
+`HydrateFallback`, so the first page's skeleton stands under the header the
+page lands under, and only the page's place fades. A skeleton fades in after a beat, so a fast answer
+shows nothing, and it fades out before the content fades in
+(`fade-leave` / `fade-reveal`, from `skeleton.view-transitions` in
+`@adrienlcp/styles`), so the two are never drawn over each other. A change
 to a page's layout changes its skeleton in the same commit.
 
 A skeleton draws only what the page will have. Words a page knows without
@@ -173,10 +175,11 @@ data stand as they are: headings, labels, tab and chip names (each bone
 sized by its own hidden label), the method and legal pages whole
 (`method-notes.tsx`, `legal-notes.tsx`), a vote match question's topic, and
 whatever the address asks for (`PageSkeletonProps.search`: the comparison's
-view, kind and agreement, the match's step). A figure every record has keeps
+view, kind and agreement, the match's step, and whether its answers leave
+the result empty, which draws the empty result card as it is). A figure every record has keeps
 its row as a block; a list a filter may empty, or a region whose shape the
-record decides (a censure motion against a text, a result with nothing to
-rank), says _Chargement des données…_ in muted ink instead of promising rows.
+record decides (a censure motion against a text, a result whose ranking
+takes the votes' shape), says _Chargement des données…_ in muted ink instead of promising rows.
 The bones take their tint from `--bone`, mixed from the ink, since a bone
 sized by hidden text sets that text transparent.
 

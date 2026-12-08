@@ -18,8 +18,6 @@ import { SenatorPageSkeleton } from '@/features/senator-pages/senator-page-skele
 import { SenatorsPageSkeleton } from '@/features/senator-pages/senators-page-skeleton'
 import { VoteMatchPageSkeleton } from '@/features/vote-match-page/vote-match-page-skeleton'
 import { paths, type RoutedPath } from '@/infrastructure/router/navigation'
-import { AppShell } from '@/presentation/app-shell'
-import { SiteHeader } from '@/presentation/site-header'
 
 /** What a page's skeleton may read before its page: the query its address carries. */
 export type PageSkeletonProps = {
@@ -70,14 +68,13 @@ export const pageSkeletonOf = ({
 }
 
 /**
- * The first page's skeleton under the site header, while its chunk downloads
- * on a cold load: the header the page arrives under is already in place. The
- * router swaps this whole tree for the root route's, and a view transition
- * only runs at the top of what is removed or inserted, above any element: so
- * this one leaves through its own, and the root route arrives through its own.
+ * The first page's skeleton while its chunk downloads on a cold load, in the
+ * page's place under a header already there: the root route renders it, so
+ * the frame around it is the one the page lands in. It fades out as the page
+ * fades in, which a view transition only does at the top of what is removed.
  */
 export const RouteFallback: React.FC = () => (
   <ViewTransition default='none' exit='fade-leave'>
-    <AppShell header={<SiteHeader />}>{pageSkeletonOf(useLocation())}</AppShell>
+    {pageSkeletonOf(useLocation())}
   </ViewTransition>
 )

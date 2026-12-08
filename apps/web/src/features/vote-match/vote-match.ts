@@ -114,8 +114,10 @@ export const groupVoteOn = ({
 /** An answer the tally counts: for, against or abstaining. */
 type CountedAnswer = Exclude<MatchAnswer, 'unsure'>
 
-const isCounted = (answer: MatchAnswer | undefined): answer is CountedAnswer =>
-  answer !== undefined && answer !== 'unsure'
+/** Whether a tally counts the answer: anything but unsure, once given. */
+export const isCounted = (
+  answer: MatchAnswer | undefined
+): answer is CountedAnswer => answer !== undefined && answer !== 'unsure'
 
 /** The texts answered for, against or abstaining: the only ones a tally counts. */
 export const countedTextsOf = ({

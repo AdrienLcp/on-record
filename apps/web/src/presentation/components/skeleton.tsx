@@ -46,7 +46,7 @@ type SkeletonSuspenseProps = {
   skeleton: React.ReactNode
 }
 
-/** A region that waits on its data behind its skeleton, and fades in over it. */
+/** A region that waits on its data behind its skeleton, and fades in once it has faded out. */
 export const SkeletonSuspense: React.FC<SkeletonSuspenseProps> = ({
   children,
   skeleton

@@ -1,6 +1,7 @@
 import type React from 'react'
 
 import { PrinciplesList } from '@/features/principles/principles-list'
+import { parseAnswers } from '@/features/vote-match/vote-match'
 import { VoteMatchDisclosure } from '@/features/vote-match/vote-match-disclosure'
 import { VoteMatchIntro } from '@/features/vote-match/vote-match-intro'
 import { PathStepSkeleton } from '@/features/vote-match/vote-match-path-skeleton'
@@ -72,8 +73,8 @@ const pressNothing = (): void => undefined
 
 /**
  * The vote match page while its chunk downloads, on the step its address
- * asks for: the way in stands as it is, a question is drawn, the result is
- * said in words, and the latest votes are drawn as their five lines.
+ * asks for: the way in stands as it is, a question is drawn, the result as
+ * far as the address tells it, and the latest votes are drawn as their five lines.
  */
 export const VoteMatchPageSkeleton: React.FC<PageSkeletonProps> = ({
   search
@@ -102,7 +103,10 @@ export const VoteMatchPageSkeleton: React.FC<PageSkeletonProps> = ({
           </PageIntro>
           {!isIntro && (
             <>
-              <PathStepSkeleton step={step} />
+              <PathStepSkeleton
+                answers={parseAnswers(search.get(searchParamNames.answers))}
+                step={step}
+              />
               <VoteMatchDisclosure />
             </>
           )}

@@ -2,8 +2,11 @@ import type { RouteObject, ShouldRevalidateFunction } from 'react-router'
 
 import { NotFoundPage } from '@/features/not-found/not-found-page'
 import { paths, type RoutedPath } from '@/infrastructure/router/navigation'
-import { RouteFallback } from '@/infrastructure/router/page-skeletons'
-import { RootRoute, rootLoader } from '@/infrastructure/router/root-route'
+import {
+  ROOT_ROUTE_ID,
+  RootRoute,
+  rootLoader
+} from '@/infrastructure/router/root-route'
 import { ErrorScreen } from '@/presentation/error-screen'
 
 /**
@@ -249,7 +252,8 @@ export const routes: RouteObject[] = [
       { Component: NotFoundPage, path: '*' }
     ],
     ErrorBoundary: ErrorScreen,
-    HydrateFallback: RouteFallback,
+    HydrateFallback: RootRoute,
+    id: ROOT_ROUTE_ID,
     loader: ({ request }) => rootLoader({ signal: request.signal }),
     shouldRevalidate: () => false
   }

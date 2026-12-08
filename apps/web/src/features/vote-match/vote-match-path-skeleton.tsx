@@ -11,7 +11,13 @@ import {
 import { Button } from '@/presentation/components/ui/button'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
-import { MATCH_ANSWERS, type MatchStep } from './vote-match'
+import {
+  isCounted,
+  MATCH_ANSWERS,
+  type MatchAnswers,
+  type MatchStep
+} from './vote-match'
+import { VoteMatchEmptyResult } from './vote-match-empty-result'
 import { VOTE_MATCH_SELECTION } from './vote-match-selection'
 
 import '@/features/scrutins/scrutin-title-detail.sass'
@@ -122,12 +128,25 @@ const QuestionSkeleton: React.FC<{ index: number }> = ({ index }) => {
 }
 
 /**
- * A step while the comparison downloads: a question is drawn, the result is
- * said in words, since it holds a ranking or nothing to rank yet.
+ * A step while the comparison downloads: a question is drawn; the result is
+ * drawn empty when no answer in the address counts, and said in words
+ * otherwise, since its ranking takes the votes' shape.
  */
-export const PathStepSkeleton: React.FC<{ step: MatchStep }> = ({ step }) =>
-  step.kind === 'question' ? (
-    <QuestionSkeleton index={step.index} />
-  ) : (
-    <LoadingWords />
+export const PathStepSkeleton: React.FC<{
+  answers: MatchAnswers
+  step: MatchStep
+}> = ({ answers, step }) => {
+  if (step.kind === 'question') {
+    return <QuestionSkeleton index={step.index} />
+  }
+
+  const anyCounted = VOTE_MATCH_SELECTION.entries.some(({ scrutin }) =>
+    isCounted(answers.get(scrutin))
   )
+
+  return anyCounted ? (
+    <LoadingWords />
+  ) : (
+    <VoteMatchEmptyResult onChangeAnswers={pressNothing} />
+  )
+}

@@ -9,17 +9,22 @@ import {
   type Location,
   Outlet,
   ScrollRestoration,
-  useLocation
+  useLocation,
+  useRouteLoaderData
 } from 'react-router'
 
 import { fetchDatasetsMeta } from '@/features/sources/sources-api'
-import { useRouteData } from '@/infrastructure/router/navigation'
-import { pageSkeletonOf } from '@/infrastructure/router/page-skeletons'
+import {
+  pageSkeletonOf,
+  RouteFallback
+} from '@/infrastructure/router/page-skeletons'
 import { AppShell } from '@/presentation/app-shell'
 import { focusMain } from '@/presentation/components/main'
 import { useCanonicalLink } from '@/presentation/head/canonical-link'
 import { SiteFooter } from '@/presentation/site-footer'
 import { SiteHeader } from '@/presentation/site-header'
+
+export const ROOT_ROUTE_ID = 'root'
 
 /** What every page's frame shows, whichever page is inside it. */
 export const rootLoader = ({ signal }: { signal: AbortSignal }) => ({
@@ -74,29 +79,48 @@ const useSkeletonShown = (): boolean => {
 const scrollKeyOf = (location: Location): string =>
   location.key === 'default' ? location.pathname : location.key
 
+/**
+ * Also the root's `HydrateFallback`, so the header a cold load draws while its
+ * first page downloads is the one the page lands under: a fallback of its own
+ * would be another tree, mounted again as the page lands, and the whole frame
+ * would fade with it. Until the root's data is in, the page's skeleton stands
+ * in its place, after a beat, and the footer waits to fade in with the page.
+ */
 export const RootRoute: React.FC = () => {
   useFocusMainOnNavigation()
   useCanonicalLink()
-  const { meta } = useRouteData<typeof rootLoader>()
+  const data = useRouteLoaderData<typeof rootLoader>(ROOT_ROUTE_ID)
   const skeletonShown = useSkeletonShown()
 
   return (
-    // Fades in over the cold load's skeleton (`RouteFallback`) as it replaces it.
-    <ViewTransition default='none' enter='fade-reveal'>
-      <AriaRouterProvider>
-        <AppShell footer={<SiteFooter meta={meta} />} header={<SiteHeader />}>
-          <div
-            className={
-              skeletonShown ? 'page-outlet skeleton-shown' : 'page-outlet'
-            }
-          >
+    <AriaRouterProvider>
+      <AppShell
+        footer={
+          data !== undefined && (
+            <ViewTransition default='none' enter='fade-reveal'>
+              <SiteFooter meta={data.meta} />
+            </ViewTransition>
+          )
+        }
+        header={<SiteHeader />}
+      >
+        <div
+          className={
+            data !== undefined && skeletonShown
+              ? 'page-outlet skeleton-shown'
+              : 'page-outlet'
+          }
+        >
+          {data === undefined ? (
+            <RouteFallback />
+          ) : (
             <NavigationStage skeletonOf={pageSkeletonOf}>
               <Outlet />
             </NavigationStage>
-          </div>
-        </AppShell>
-        <ScrollRestoration getKey={scrollKeyOf} />
-      </AriaRouterProvider>
-    </ViewTransition>
+          )}
+        </div>
+      </AppShell>
+      <ScrollRestoration getKey={scrollKeyOf} />
+    </AriaRouterProvider>
   )
 }

@@ -164,7 +164,9 @@ export const VoteMatchPath: React.FC<VoteMatchProps> = ({ comparison }) => {
         )}
       </PageIntro>
       {step.kind !== 'intro' && (
-        <SkeletonSuspense skeleton={<PathStepSkeleton step={step} />}>
+        <SkeletonSuspense
+          skeleton={<PathStepSkeleton answers={answers} step={step} />}
+        >
           <PathStep
             answers={answers}
             comparison={comparison}

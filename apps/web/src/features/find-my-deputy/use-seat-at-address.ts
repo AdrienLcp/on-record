@@ -65,7 +65,7 @@ export const useSeatAtAddress = ({
         point: address.point
       })
 
-      // A transition, so the answer fades in over its skeleton.
+      // A transition, so the answer fades in as its skeleton fades out.
       startTransition(() => {
         setSeatAtAddress(
           constituency === null

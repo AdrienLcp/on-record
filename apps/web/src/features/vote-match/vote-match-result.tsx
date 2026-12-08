@@ -13,9 +13,8 @@ import { scrutinSubjectText } from '@/features/scrutins/scrutin-subject-text'
 import { scrutinTitleOf } from '@/features/scrutins/scrutin-title'
 import { TextKindTag } from '@/features/scrutins/text-kind-tag'
 import { dateOfDay } from '@/infrastructure/dates'
-import { paths, scrutinPathFor } from '@/infrastructure/router/navigation'
+import { scrutinPathFor } from '@/infrastructure/router/navigation'
 import { RecordCard } from '@/presentation/components/record-card'
-import { Button } from '@/presentation/components/ui/button'
 import { Link } from '@/presentation/components/ui/link'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { VisuallyHidden } from '@/presentation/components/ui/visually-hidden'
@@ -30,6 +29,10 @@ import {
   type MatchedText,
   sameChoiceCountOf
 } from './vote-match'
+import {
+  VoteMatchActions,
+  VoteMatchEmptyResult
+} from './vote-match-empty-result'
 
 import './vote-match-result.sass'
 
@@ -277,31 +280,8 @@ export const VoteMatchResult: React.FC<VoteMatchResultProps> = ({
     party
   }))
 
-  const actions = (
-    <div className='vote-match-actions'>
-      <Button onPress={onChangeAnswers}>
-        {translate(
-          counted.length === 0
-            ? 'voteMatch.empty.action'
-            : 'voteMatch.result.change'
-        )}
-      </Button>
-      <TextLink href={paths.compare}>{translate('voteMatch.compare')}</TextLink>
-    </div>
-  )
-
   if (counted.length === 0) {
-    return (
-      <RecordCard
-        className='vote-match-result'
-        heading={translate('voteMatch.empty.title')}
-      >
-        <p className='vote-match-empty' data-step-heading tabIndex={-1}>
-          {translate('voteMatch.empty.text')}
-        </p>
-        {actions}
-      </RecordCard>
-    )
+    return <VoteMatchEmptyResult onChangeAnswers={onChangeAnswers} />
   }
 
   return (
@@ -338,7 +318,7 @@ export const VoteMatchResult: React.FC<VoteMatchResultProps> = ({
         <ByTextList answers={answers} parties={parties} texts={texts} />
         <p className='record-note'>{translate('common.nominalOnly')}</p>
       </RecordCard>
-      {actions}
+      <VoteMatchActions isEmpty={false} onChangeAnswers={onChangeAnswers} />
     </section>
   )
 }
