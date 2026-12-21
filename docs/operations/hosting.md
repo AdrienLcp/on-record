@@ -46,7 +46,7 @@ After recreating the Pages project:
    `on-record-203` with that host in `apps/web/public/_headers`, so the
    `pages.dev` copy stays out of search engines, and in the table above.
 2. `pnpm secrets:sync` if the GitHub secrets are new or were lost too.
-3. Deploy: `gh workflow run refresh.yml -R AdrienLcp/on-record`
+3. Deploy: `pnpm refresh`
    ([deploying.md](deploying.md)). The custom domain answers once its
    certificate is issued, a few minutes after attaching.
 

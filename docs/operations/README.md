@@ -7,11 +7,28 @@ errors met most often.
 | Action                         | Command               | Page                                                 |
 | ------------------------------ | --------------------- | ---------------------------------------------------- |
 | Deploy                         | `pnpm ship`           | [deploying.md](deploying.md)                         |
-| Refresh the data now           | `gh workflow run`     | [deploying.md](deploying.md), _The nightly refresh_  |
+| Refresh the data now           | `pnpm refresh`        | [deploying.md](deploying.md), _The nightly refresh_  |
 | Update the dependencies        | `pnpm deps:upgrade`   | [updating-dependencies.md](updating-dependencies.md) |
 | Create or recreate the hosting | `pnpm hosting:create` | [hosting.md](hosting.md)                             |
 | Set or renew the secrets       | `pnpm secrets:sync`   | [secrets.md](secrets.md)                             |
 | A step broke                   | —                     | [troubleshooting.md](troubleshooting.md)             |
+
+## Scripts
+
+Every operation is one command; `--help` on `refresh` says what it does, what
+it needs and how it exits. Exit codes: `0` done, `1` a step failed or the
+state was refused (the message says which); `refresh` exits `2` on a bad
+option. The others take no `--help` (on `ship` it pushes).
+
+| Command                  | What it is for, and when                                                                                                      | Writes                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `pnpm ship`              | Push `main` and follow the `ci.yml` and `refresh.yml` runs it starts; to deploy                                               | pushes `main`                                |
+| `pnpm refresh [--force]` | Start `refresh.yml` by hand and follow it to its deploy; to refresh the data now, re-deploy `main`, or prove a renewed token  | a GitHub Actions run, which deploys the site |
+| `pnpm ingest`            | Download the open data and write the datasets; before `pnpm dev` or `pnpm build` here, or to reproduce a failed _Ingest_ step | `.data/`, `.cache/`                          |
+| `pnpm secrets:sync`      | The CI's Cloudflare secrets, from Bitwarden; for a new repository or a renewed token                                          | GitHub repository secrets                    |
+| `pnpm deps:upgrade`      | Every dependency, pnpm and Biome's config to their latest; when updating them                                                 | `package.json`, the lockfile                 |
+| `pnpm hosting:create`    | The Pages project, its domain and DNS record, whichever is missing; before the first deploy, or to check                      | on Cloudflare, only what is missing          |
+| `pnpm lighthouse`        | Every page at 100 in accessibility, best practices and SEO, after `pnpm build`; to reproduce a failed _Lighthouse_ step       | `apps/web/lighthouse-reports/`               |
 
 ## Where things live
 

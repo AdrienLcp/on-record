@@ -116,8 +116,8 @@ anything else, because GitHub never gives a secret back:
 3. For `Cloudflare Pages token`: `pnpm secrets:sync`, so the CI deploys with
    it. `Github PAT` is read at each run and needs nothing more.
 4. Revoke the old token on the provider.
-5. Prove it: `gh workflow run refresh.yml -R AdrienLcp/on-record`, and check
-   its _Deploy_ step ran ([deploying.md](deploying.md)).
+5. Prove it: `pnpm refresh`, which fails if its _Deploy_ step does not run
+   ([deploying.md](deploying.md)).
 
 ## Common errors
 

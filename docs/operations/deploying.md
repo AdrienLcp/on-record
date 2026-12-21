@@ -39,7 +39,7 @@ downloads and datasets, and rebuilds them when `apps/ingest/src` or
 | `only main deploys`                           | `git switch main`, merge or cherry-pick the work there.                                                                     |
 | `the working tree has uncommitted changes`    | Commit (or `git stash`) first.                                                                                              |
 | `origin/main has commits this checkout lacks` | `git pull --rebase`, then `pnpm validate`, then `pnpm ship`.                                                                |
-| `nothing to ship`                             | Every commit is already pushed. To re-deploy the same commit: `gh workflow run refresh.yml` (below).                        |
+| `nothing to ship`                             | Every commit is already pushed. To re-deploy the same commit: `pnpm refresh` (below).                                       |
 | `the ci.yml run failed`                       | The refresh run deploys regardless: fix and ship again. See [troubleshooting.md](troubleshooting.md).                       |
 | `the refresh.yml run failed`                  | Nothing was deployed; the site keeps the previous version. Open the run link; see [troubleshooting.md](troubleshooting.md). |
 | `pushed; follow the … run on …/actions`       | `gh` is missing or logged out; the push is done, watch the page. `gh auth login` fixes it for next time.                    |
@@ -57,22 +57,20 @@ when no source changed, it builds and deploys nothing and the run is green.
 When one did, it rebuilds the datasets, builds, passes the Lighthouse gate and
 deploys, exactly as a push does.
 
-To refresh now, or to re-deploy the head of `main` without a new commit:
+To refresh now, or to re-deploy the head of `main` without a new commit
+(`--force` rebuilds every dataset even though no source changed, after a fix
+to a source's handling the cache key did not catch):
 
 ```powershell
-gh workflow run refresh.yml -R AdrienLcp/on-record
+pnpm refresh
 ```
 
-To rebuild every dataset even though no source changed (after a fix to a
-source's handling the cache key did not catch):
-
-```powershell
-gh workflow run refresh.yml -R AdrienLcp/on-record -f force=true
-```
-
-Expected: `Created workflow_dispatch event for refresh.yml at main`. Follow it
-with `gh run watch -R AdrienLcp/on-record` and pick the run. A run started by
-hand always builds and deploys, changed data or not.
+Expected: `refresh: watching the refresh.yml run <id>`, its steps ticking
+green, then `refresh: deployed to https://on-record.adrienlcp.com`. A run
+started by hand always builds and deploys, changed data or not. It exits 1
+when the run fails or skips its _Deploy_ step, with the run's link and the
+likely cause. `pnpm refresh --dry-run` prints the last refresh run and starts
+nothing; `pnpm refresh --help` gives the options.
 
 ## Undo a deploy
 
