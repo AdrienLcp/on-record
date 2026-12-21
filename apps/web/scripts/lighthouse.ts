@@ -7,6 +7,24 @@ import lighthouse, { type Config, type Flags } from 'lighthouse'
 import desktopConfig from 'lighthouse/core/config/desktop-config.js'
 import { chromium } from 'playwright'
 
+import { exitOnHelp } from '../../../scripts/operations/shell.ts'
+
+exitOnHelp(`pnpm lighthouse — audits one page of every kind the sitemap lists, on a phone
+and a desktop, light and dark, and fails unless each scores 100 in
+accessibility, best practices and SEO. Run it after pnpm build, to reproduce a
+failed Lighthouse step.
+
+Usage: pnpm lighthouse [--quick] [<path>...] [-h, --help]
+
+  --quick                    one screen (desktop) in daylight only
+  <path>                     audit these sitemap paths instead of one per kind
+  LIGHTHOUSE_BASE_URL        audit that deployment instead of the built dist
+  LIGHTHOUSE_DEBUGGING_PORT  pin the browser's debugging port
+
+Needs pnpm build first (dist is served by wrangler pages dev) and Chromium for
+Playwright. Writes its reports to apps/web/lighthouse-reports/.
+Exits 0 when every page scores 100, 1 otherwise.`)
+
 /**
  * One page of every kind the sitemap lists scores 100 in accessibility, best
  * practices and SEO, or the run fails. Performance is not audited at all: a

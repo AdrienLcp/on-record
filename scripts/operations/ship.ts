@@ -1,13 +1,25 @@
 import { setTimeout as wait } from 'node:timers/promises'
 
 import { HOSTING } from './hosting.ts'
-import { exitWithError, printStep, readCommand, runCommand } from './shell.ts'
+import {
+  exitOnHelp,
+  exitWithError,
+  printStep,
+  readCommand,
+  runCommand
+} from './shell.ts'
 
-/**
- * `pnpm ship` — pushes `main`, then watches the two workflows the push starts:
- * `ci.yml` validates it, `refresh.yml` ingests, builds, gates on Lighthouse
- * and deploys it. Nothing is built or deployed from this machine.
- */
+exitOnHelp(`pnpm ship — pushes main, then follows the two workflows the push starts:
+ci.yml validates it, refresh.yml ingests, builds, gates on Lighthouse and
+deploys it. Nothing is built or deployed from this machine. Run it to deploy,
+once the work is committed on main.
+
+Usage: pnpm ship [-h, --help]
+
+Needs main checked out, everything committed, origin/main pulled; gh logged
+in to follow the runs (without it, the push is done and the Actions page printed).
+Exits 0 once deployed (or pushed without gh), 1 when a check refuses, the push
+fails or a run fails. docs/operations/deploying.md`)
 
 const SCOPE = 'ship'
 const WORKFLOWS = ['ci.yml', 'refresh.yml'] as const

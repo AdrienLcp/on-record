@@ -23,6 +23,7 @@
   "private": true,
   "scripts": {
     "build": "pnpm -r build",
+    "ci:watch": "node scripts/operations/ci-watch.ts",
     "deps:upgrade": "corepack use pnpm@latest && pnpm -r up -L && biome migrate --write",
     "dev": "pnpm --filter @on-record/web dev",
     "hosting:create": "node scripts/operations/create-hosting.ts",

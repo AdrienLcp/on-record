@@ -15,20 +15,22 @@ errors met most often.
 
 ## Scripts
 
-Every operation is one command; `--help` on `refresh` says what it does, what
-it needs and how it exits. Exit codes: `0` done, `1` a step failed or the
-state was refused (the message says which); `refresh` exits `2` on a bad
-option. The others take no `--help` (on `ship` it pushes).
+Every operation is one command; `--help` on any of them but `deps:upgrade`
+(a chain of pnpm commands, which runs anyway) says what it does,
+what it needs and how it exits. Exit codes: `0` done, `1` a step failed or
+the state was refused (the message says which), `2` a bad option;
+`ci:watch --no-wait` exits `3` on a run still going.
 
-| Command                  | What it is for, and when                                                                                                      | Writes                                       |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `pnpm ship`              | Push `main` and follow the `ci.yml` and `refresh.yml` runs it starts; to deploy                                               | pushes `main`                                |
-| `pnpm refresh [--force]` | Start `refresh.yml` by hand and follow it to its deploy; to refresh the data now, re-deploy `main`, or prove a renewed token  | a GitHub Actions run, which deploys the site |
-| `pnpm ingest`            | Download the open data and write the datasets; before `pnpm dev` or `pnpm build` here, or to reproduce a failed _Ingest_ step | `.data/`, `.cache/`                          |
-| `pnpm secrets:sync`      | The CI's Cloudflare secrets, from Bitwarden; for a new repository or a renewed token                                          | GitHub repository secrets                    |
-| `pnpm deps:upgrade`      | Every dependency, pnpm and Biome's config to their latest; when updating them                                                 | `package.json`, the lockfile                 |
-| `pnpm hosting:create`    | The Pages project, its domain and DNS record, whichever is missing; before the first deploy, or to check                      | on Cloudflare, only what is missing          |
-| `pnpm lighthouse`        | Every page at 100 in accessibility, best practices and SEO, after `pnpm build`; to reproduce a failed _Lighthouse_ step       | `apps/web/lighthouse-reports/`               |
+| Command                  | What it is for, and when                                                                                                                             | Writes                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `pnpm ship`              | Push `main` and follow the `ci.yml` and `refresh.yml` runs it starts; to deploy                                                                      | pushes `main`                                |
+| `pnpm ci:watch [<sha>]`  | The CI run of a commit, job by job, and the failing log when it is red; after a push, or to read a failure (`--workflow refresh.yml` for the deploy) | nothing                                      |
+| `pnpm refresh [--force]` | Start `refresh.yml` by hand and follow it to its deploy; to refresh the data now, re-deploy `main`, or prove a renewed token                         | a GitHub Actions run, which deploys the site |
+| `pnpm ingest`            | Download the open data and write the datasets; before `pnpm dev` or `pnpm build` here, or to reproduce a failed _Ingest_ step                        | `.data/`, `.cache/`                          |
+| `pnpm secrets:sync`      | The CI's Cloudflare secrets, from Bitwarden; for a new repository or a renewed token                                                                 | GitHub repository secrets                    |
+| `pnpm deps:upgrade`      | Every dependency, pnpm and Biome's config to their latest; when updating them                                                                        | `package.json`, the lockfile                 |
+| `pnpm hosting:create`    | The Pages project, its domain and DNS record, whichever is missing; before the first deploy, or to check                                             | on Cloudflare, only what is missing          |
+| `pnpm lighthouse`        | Every page at 100 in accessibility, best practices and SEO, after `pnpm build`; to reproduce a failed _Lighthouse_ step                              | `apps/web/lighthouse-reports/`               |
 
 ## Where things live
 

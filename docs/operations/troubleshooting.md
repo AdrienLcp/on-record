@@ -5,22 +5,22 @@ their own table of errors; this one covers what lies between them.
 
 ## Read the failure
 
-A failed run, of either workflow (`CI` or `Refresh and deploy`):
+The run of the last commit, or of `<sha>` — `CI` by default, `Refresh and
+deploy` with `--workflow refresh.yml`:
 
 ```powershell
-gh run list -R AdrienLcp/on-record --limit 5
+pnpm ci:watch
 ```
 
 ```powershell
-gh run view <id> -R AdrienLcp/on-record --log-failed
+pnpm ci:watch --workflow refresh.yml
 ```
 
-Expected: the log of the failing step only. Re-run it once the cause is fixed
-— or straight away for a network hiccup:
-
-```powershell
-gh run rerun <id> -R AdrienLcp/on-record --failed
-```
+Expected: one `ok` or `FAIL` line per job, then, on a red run, the end of
+each failing job's log up to its first error, and the command that re-runs the
+failed jobs once the cause is fixed — or straight away for a network hiccup.
+`pnpm ci:watch --help` gives its options. A scheduled refresh runs on the
+head of `main`, so the same command reads its latest run.
 
 A failed scheduled refresh changes nothing on the site: it keeps the last
 deployment until a refresh passes.
