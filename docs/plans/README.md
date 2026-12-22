@@ -20,3 +20,4 @@ its file; what it taught lives in `docs/data-sources.md` and
 | 11  | Amendments                  | What each deputy tabled and what became of it, on the deputy page                                              | delivered, 06/10/2026 |
 | 12  | Senate votes                | Senators, Senate scrutins and how each group voted, since the 2023 renewal                                     | delivered, 06/10/2026 |
 | 13  | HATVP declarations          | Each parliamentarian's declarations to the HATVP and their latest declaration of interests, section by section | delivered, 06/10/2026 |
+| 14  | Presidential candidates     | Each 2027 candidate's own votes beside their party's; in `14-presidential-candidates/`, its `README.md` first  | scope to decide       |
