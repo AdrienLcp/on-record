@@ -462,3 +462,216 @@ no cached copy, the refusal fails the run.
   scrutins) is published as corrections too. 932 corrections come from
   deputies with no recorded ballot: they appear in the scrutin's corrections
   but not in the deputy's record.
+
+## Assemblée nationale — 15th and 16th legislatures
+
+Verified on 2026-12-22 by downloading both dumps. Read for the candidates'
+own votes before July 2024 (step 14); nothing here is ingested yet.
+
+Licence Ouverte / Open Licence, as for the 17th: both archive pages carry it
+(`https://data.assemblee-nationale.fr/archives-16e/votes`,
+`https://data.assemblee-nationale.fr/archives-anterieures/archives-15e/scrutins`).
+
+| Legislature | Path under `…/static/openData/repository/` | Zip     | Unzipped | Scrutins                                       | Last-Modified |
+| ----------- | ------------------------------------------ | ------- | -------- | ---------------------------------------------- | ------------- |
+| 16th        | `16/loi/scrutins/Scrutins.json.zip`        | 10.1 MB | 68.4 MB  | 4,105, from 2022-07-11 to 2024-06-07, no gap   | 2024-06-28    |
+| 15th        | `15/loi/scrutins/Scrutins_XV.json.zip`     | 9.2 MB  | 57.1 MB  | 4,417, from 2017-07-04 to 2022-02-24, two gaps | 2022-06-09    |
+
+- One JSON per scrutin, `json/VTANR5L<legislature>V<n>.json`, as in the 17th.
+  Both zips send `ETag` and `Last-Modified` and have not changed since the
+  legislature closed: download once (`infrastructure/immutable-file-cache.ts`).
+- Types: 4,034 `SPO`, 37 `SPS`, 34 `MOC` in the 16th; 4,288 `SPO`, 124 `SPS`,
+  5 `MOC` in the 15th.
+- **A person keeps one identifier.** Marine Le Pen is `PA720614` in the three
+  legislatures (411 ballots in the 15th, 558 in the 16th); Jean-Luc Mélenchon
+  is `PA2150` (1,016 ballots in the 15th, none after).
+- **No other file is needed.** The 17th legislature's AMO30, already read
+  every night, holds every actor of both dumps (651 and 617 deputies), every
+  group (17 and 12, with name, dates and colour; four short-lived groups of
+  the 15th have no colour) and every `mandatRef`.
+- **The official page exists for both**:
+  `https://www.assemblee-nationale.fr/dyn/<legislature>/scrutins/<number>`,
+  the address `official-urls.ts` already builds.
+
+### How a ballot reads
+
+- Absence: a deputy who did not vote is in no list, as in the 17th. The
+  median scrutin lists 117 deputies in the 16th and 82 in the 15th.
+- Delegation: `parDelegation: "true"` on the ballot, 51,737 of 598,920
+  ballots in the 16th and 52,110 of 464,664 in the 15th.
+- Non-voters carry `causePositionVote`: `PSE` chairing the sitting, `PAN`
+  President of the Assemblée, `MG` member of the government.
+- Correction: `miseAuPoint`, same lists as the 17th, in 935 scrutins of the
+  16th and 1,231 of the 15th. `dysfonctionnement` holds a deputy in 7 lists
+  of the 16th and 8 of the 15th.
+
+### Traps
+
+- **The 17th legislature's schema reads none of these files**
+  (`raw-scrutin.ts`, 0 accepted of 8,523). Three differences: `objet` has no
+  `dossierLegislatif` (a vote names no legislative file, only `titre` and
+  `objet.libelle`); a non-voter has no `parDelegation` key; `miseAuPoint` is
+  `null` when nobody declared anything (3,170 and 3,186 scrutins).
+- The traps of the 17th hold: every value a string, an empty list `null`, a
+  list of one voter a bare object (14,982 and 18,791 times), mises au point
+  padded in arrays. No `PO0` group.
+- **Spring 2020: a ballot is not a presence.** Scrutins 2733 to 2762 of the
+  15th (2020-03-19 to 2020-06-18), all solemn, list 516 to 576 deputies each
+  and none by delegation: each group's president carried the votes of the
+  whole group, a deputy voting otherwise only by saying so beforehand
+  (Conférence des présidents,
+  `https://www2.assemblee-nationale.fr/15/la-conference-des-presidents/releve-de-conclusions/reunion-du-mardi-17-mars-2020`).
+- **October 2020 to June 2021: a third of the ballots are delegated** (29 to
+  42 % each month, 14 % at most in any other month of either legislature).
+  366 of Jean-Luc Mélenchon's 1,016 ballots are by delegation. The rule
+  behind it was not looked up.
+- **The Congress vote is in the 16th's zip**: `json/VTCGR5L16V1.json`
+  (2024-03-04, abortion in the Constitution, type `SSG`) has number 1 like
+  `VTANR5L16V1`, lists senators under Senate groups, and names its lists
+  `pour`, `contre`, `abstention`, `nonVotant`. No official page was found for
+  it under `/dyn/16/scrutins/`.
+- Scrutins 3781 and 3782 of the 15th are in neither the zip nor the site
+  (`/dyn/15/scrutins/3781` answers 404).
+- The 15th's last scrutin is of 2022-02-24: the session stopped for the
+  presidential election, the legislature ended on 2022-06-21.
+
+### Seen, not examined
+
+The 14th legislature has its dump too
+(`14/loi/scrutins/Scrutins_XIV.json.zip`, 0.7 MB, one JSON of 10.3 MB): 1,354
+scrutins from 2012-07-03 to 2016-11-24, so not the legislature's last months,
+with nominal lists in another shape (`pour`, `contre`, no `parDelegation`).
+
+## European Parliament — roll-call votes
+
+Verified on 2026-12-22 on downloaded samples. Read for the candidates who sat
+there (step 14); nothing here is ingested yet.
+
+**Kept: the Parliament's own files, for every term.** HowTheyVote.eu and
+Parltrack are both under the Open Database License: a dataset derived from
+either would have to be published under it. Neither holds a vote the
+Parliament lacks.
+
+| Term | Dates              | The Parliament publishes | Roll-call votes     | HowTheyVote.eu | Parltrack                       |
+| ---- | ------------------ | ------------------------ | ------------------- | -------------- | ------------------------------- |
+| 10th | from 2024-07-16    | API, XML                 | 7,092 to 2026-12-17 | 7,091          | 4,245, stops on 2026-03-26      |
+| 9th  | 2019-07 to 2024-07 | API, XML                 | 19,274              | 19,277         | 18,854                          |
+| 8th  | 2014-07 to 2019-07 | XML                      | ≈ 10,270            | none           | 11,316 rows, ≈ 1,040 duplicates |
+| 7th  | 2009-07 to 2014-07 | XML                      | 6,970               | none           | 4,371 (59 of 186 sitting days)  |
+| 6th  | 2004-07 to 2009-07 | PDF and DOC only         | ≈ 6,344             | none           | 5,862 (18 sitting days missing) |
+
+The 6th and 8th totals are partly counted: 23 of the 8th's 230 files, and for
+the 6th the 18 PDFs Parltrack lacks added to Parltrack's count.
+
+### Where
+
+- **9th and 10th terms — the Open Data API.**
+  `https://data.europarl.europa.eu/api/v2/meetings/MTG-PL-<yyyy-mm-dd>/decisions?format=application%2Fld%2Bjson`,
+  one JSON-LD per sitting (1.2 MB for 2019-11-28, 96 votes); the sittings of
+  a year are at `/meetings?year=<yyyy>`. 257 MB for the 9th term, 133 MB for
+  the 10th so far, 407 sittings. CC BY 4.0
+  (`https://data.europarl.europa.eu/en/developer-corner/opendata-api`). At
+  most 500 requests in 5 minutes per end point; `robots.txt` asks for two
+  seconds between requests. No `ETag`, and `If-Modified-Since` is ignored.
+  404 for any sitting before July 2019.
+- **7th and 8th terms — XML, one file per sitting day.**
+  `https://www.europarl.europa.eu/RegData/seance_pleniere/proces_verbal/<yyyy>/<mm-dd>/liste_presence/P<term>_PV(<yyyy>)<mm-dd>(RCV)_XC.xml`
+  (5.2 MB for 2010-10-20, 97 votes). 186 days in the 7th term, 230 in the
+  8th, about 350 MB and 500 MB. `ETag`, `Last-Modified`, 304 on a conditional
+  GET. Nothing lists the sitting days of the 7th term: they were found by
+  asking for each date.
+- **6th term — no XML.** The same folder holds
+  `P6_PV(<yyyy>)<mm-dd>(RCV)_XC.pdf` (468 KB for 2005-12-13) and `.doc`, on
+  208 days.
+- **Licence of the RegData files**: the site's notice
+  (`https://www.europarl.europa.eu/legal-notice/en/`) authorises reuse,
+  commercial or not, "provided that the entire item is reproduced and the
+  source is acknowledged" (« © European Union, <year> – Source: European
+  Parliament »). How "the entire item" applies to the votes of a few members
+  taken out of a file was not settled.
+- **A script cannot read `/doceo/`**:
+  `https://www.europarl.europa.eu/doceo/document/PV-9-2023-01-17-RCV_FR.xml`
+  answers 202 with a bot challenge. The member pages (`/meps/`) answer 403.
+
+### How a vote reads
+
+- A vote keeps one number in every source: `notation_votingId` in the API,
+  `Identifier` in the XML (75494, 203350).
+- API: `had_voter_favor`, `had_voter_against`, `had_voter_abstention` list
+  `person/<id>`; `number_of_votes_*` the totals; `decision_method` how it
+  was taken. Only a decision that names voters is a roll call (24 of the 98
+  decisions of 2026-11-26; 58 are `VOTE_HAND`).
+- XML: `<RollCallVote.Result Date Identifier>`, its
+  `<RollCallVote.Description.Text>`, then `<Result.For>`, `<Result.Against>`
+  and `<Result.Abstention>`, each a list per group of
+  `<PoliticalGroup.Member.Name MepId>`.
+- **A member has two numbers.** The API uses the public one, the number of
+  `europarl.europa.eu/meps/<id>`: Raphaël Glucksmann 197694. The XML of the
+  7th and 8th terms carries only an internal `MepId`: Marine Le Pen 5332
+  (public 28210), Jean-Luc Mélenchon 5916 (96742), Florian Philippot 6474
+  (110977), each the same in 2010 and 2016. No published table maps one to
+  the other; these three were checked against Parltrack on the 171 votes of
+  2010-10-20 and 2016-12-14, without a difference. The PDFs of the 6th term
+  have names only.
+- French: the vote's own label is terse (« Rapport Gräßle/Rivellini
+  A7-0263/2010 - Résolution législative »). The text voted has a readable
+  French title in `/meetings/<sitting>/vote-results`, from 2004 on (« Accord
+  de partenariat et de coopération CE/Ouzbékistan et commerce bilatéral de
+  textiles (résolution) »). They join by `DlvId` = `notation_dlvId` in the
+  9th and 10th terms (96 of 96, 67 of 67 on two days), by document number
+  before (74 of 74 on 2016-12-14, 64 of 97 on 2010-10-20, the misses being
+  budget amendments).
+- **No page per vote** was found on the Parliament's site: a vote links to
+  its sitting day's PDF, numbered by vote, the XML's address ending in
+  `.pdf` (`_FR.pdf` in the 10th term).
+
+### Traps
+
+- **Jean-Marie Le Pen votes in the same files** (`MepId` 1529, 90 of the 97
+  votes of 2010-10-20): match the number, never the surname.
+- The XML of 2010 writes its dates year, day, month: `2010-20-10 12:15:10`.
+- **Absence**: a member who did not vote is in no list. Nothing says absent,
+  excused or present.
+- **A roll call is the exception.** A show of hands is the rule (Rule 194 of
+  the Rules of Procedure, July 2024 edition); names are recorded when a group
+  or enough members ask (Rule 197) and on the single or final vote on a
+  report (Rule 195). A member with no line on a text may have voted it by
+  show of hands.
+- **Corrections** are published apart and never change the result:
+  `had_voter_intended_*` in the API, `<Intentions>` in the XML from 2019. One
+  can come from a member who did not vote (vote 110244).
+- **No delegation**: "Members shall cast their votes individually and in
+  person" (Rule 193). A proxy vote around childbirth was backed by the
+  Parliament on 2026-11-12 and is not in force (read in a search result
+  only).
+- Some files of the 8th term have another shape (2017-12-13, 2019-04-17):
+  `<Member.Name MepId>`, and corrections by name only.
+- **A past sitting is published again**: the file of 2026-11-26 changed on
+  2026-12-21, the API's sitting of 2026-03-26 on 2026-11-04. The running
+  term needs its last weeks read again every night and the whole term now
+  and then; a closed term is read once.
+- The roll calls of 2026-12-17 were out the same evening, their French file
+  the next afternoon.
+
+### The 6th term (2004–2009) is not settled
+
+Marine Le Pen's first term exists as PDF only. Three ways, none taken:
+
+1. Read the PDFs. A trial over 12 days and 463 votes found every vote and
+   461 of her positions; the pages have three layouts and names only. Each
+   side of a vote prints its total, which a parser can check itself against.
+2. Take Parltrack's dump (`https://parltrack.org/dumps`,
+   `ep_votes.json.zst`, 11 MB, 651 MB unzipped): Open Database License, 482
+   votes of 18 days missing, no update since March 2026, and a `robots.txt`
+   that bars AI crawlers by name.
+3. Start her record in July 2009 and say so on the page.
+
+### Set aside
+
+- **HowTheyVote.eu** (`https://github.com/HowTheyVote/data/releases`): Open
+  Database License (`https://howtheyvote.eu/data`), from 2019-07-15 only,
+  titles in English, no corrections, a weekly export. It has a page per vote
+  (`https://howtheyvote.eu/votes/<number>`).
+- **Parltrack**: above; its 7th term holds 59 sitting days of 186.
+- The VoteWatch Europe dataset (2004–2022) at the European University
+  Institute answers 403 to a script: neither licence nor content was read.
