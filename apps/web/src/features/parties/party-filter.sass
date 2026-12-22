@@ -24,11 +24,7 @@
 
       color: var(--ink-soft)
 
-    // A short name and a count still to come, as wide as the ones the groups carry.
-    .group-name-bone
-      display: inline-block
-      width: 4.5em
-
+    // A count still to come, as wide as the one the groups carry.
     .group-count-bone
       display: inline-block
       width: 0.6em
@@ -66,3 +62,10 @@
       .text-bone
         width: 14rem
 
+  // A short name still to come, as wide as the ones the groups carry. Outside
+  // the filter too: the race's chips also wait on the comparison.
+  .chip-bone .group-name-bone
+    @include typography.annotation
+
+    display: inline-block
+    width: 4.5em

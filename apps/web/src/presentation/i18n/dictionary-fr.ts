@@ -918,6 +918,7 @@ export const FR_DICTIONARY = defineDictionary({
       rn: 'Rassemblement national'
     },
     noGroupShown: 'Aucun des groupes choisis n’apparaît ici.',
+    noVote: 'aucun vote',
     others: 'Autres groupes',
     showAll: 'Tout afficher',
     showAllGroups: 'Afficher tous les groupes',

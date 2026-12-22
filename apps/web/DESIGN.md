@@ -54,7 +54,10 @@ from 900px.
   tab, and the group's acronym when it does not say the party (SOC). The
   disclosure of who chose the list sits under it, never sticky: its sentence,
   then one line per candidate of the race, the name a link when the candidate
-  has a page. On the scrutin page the chips stay sticky from 900px only.
+  has a page. On the scrutin page the chips stay sticky from 900px only. On
+  the comparison, a candidate's party that no group votes for keeps a chip
+  that cannot be pressed: dashed edge, soft ink, _aucun vote_ where the
+  acronym goes.
 - **Fields** (`field.sass`): labelled search box, select and combo box
   (suggestions as one types: communes, addresses) share one sheet; a
   suggestion can carry a detail line in data numerals under its name.

@@ -1,8 +1,8 @@
 # 14 — Presidential candidates
 
-**State: researched on 22 December 2026; the race list is revised, the
-candidates' own records are not built.** Their scope is Adrien's to choose
-(_Decisions_ below); the build plan is written once he has.
+**State: researched and decided on 22 December 2026; the race list is
+revised, the candidates' own records are not built.** _Build plan_ below
+says which session comes next.
 
 **Reading this step.** This file is enough to decide. The three notes beside
 it hold the sources behind each line and are opened only for the part being
@@ -51,8 +51,11 @@ before the update, and the disclosure names each of them.
   through groups**: a group's votes are not a person's, so no column bears a
   candidate's name. Nouvelle Énergie has no column, and the disclosure says
   why.
-- A revision changes `CANDIDATES`, `polls` and `updatedOn`; `polls.md`,
-  section 3, holds the three conventions of the computation.
+- On the home comparison, Nouvelle Énergie keeps a chip that cannot be
+  pressed and reads _aucun vote_.
+- A revision starts with `pnpm race:polls`, which reads the polls and says
+  what the file has to change (`docs/operations/revising-the-race.md`);
+  `polls.md`, section 3, holds the conventions of the computation.
 
 ## Who has a record, and where
 
@@ -100,34 +103,70 @@ Nineteen more declared candidates never sat (`candidates.md`, section 2).
 
 ## Decisions
 
-1. **How the race is chosen and drawn**: taken, a list of candidates on a
-   fixed window of 30 days (above).
-2. **Who counts as a candidate before the official list** (principle 7): the
-   race's threshold (4 people today), everyone the polls test (15), everyone
-   declared (39), or the official list only (by 26 March).
-3. **How far the sources go.** Today's datasets cover Le Pen, Attal and
-   Retailleau. The Assemblée's 15th and 16th legislatures and the European
-   Parliament would cover every candidate above 10 % who ever sat; the 14th
-   adds Philippe. A candidate who never sat gets a page that says so, or none.
-4. **Where it lives**: a page per candidate, a section of the home comparison,
-   or the deputy and senator pages reached from the race.
-5. **Sponsorships as a second source**: who each deputy and senator sponsored,
-   on the pages that exist, as the Conseil constitutionnel publishes them in
-   February and March.
-6. **The date to be online by**: the official list (26 March) or the opening
-   of the campaign (5 April).
+All taken on 22 December 2026. The first is Adrien's; he left the others to
+Claude (« fais au mieux »), so each states what it gives the reader and can be
+reopened.
+
+1. **How the race is chosen and drawn**: a list of candidates on a fixed
+   window of 30 days (above).
+2. **Who counts as a candidate** (principle 7): the race's rule until the
+   Conseil constitutionnel publishes its list (by 26 March 2027), then that
+   list. One disclosed rule, and no second list of on-record's own. Sources
+   are ingested whole, never person by person, so an official candidate who
+   sat needs no new source.
+3. **How far the sources go**: the Assemblée's 15th and 16th legislatures and
+   the European Parliament. With them every candidate of the race who ever
+   sat shows their own votes (Mélenchon, Glucksmann, Le Pen's earlier years);
+   without them the pages would show one record out of four. The 14th
+   legislature and the Senate before October 2023 wait for an official
+   candidate who needs them. A candidate who never sat gets a page that says
+   so.
+4. **Where it lives**: a page per candidate (`/candidats/<name>`) and their
+   list (`/candidats`), reached from the names in the race's disclosure and
+   from the navigation. A name is what people search before a vote, and
+   Mélenchon and Glucksmann have no deputy page to stand on. The home stays
+   the comparison.
+5. **Sponsorships as a second source**: yes, as a step of their own (15) once
+   the candidate pages are online, built on the 2022 files and switched on
+   when the 2027 lists come out in February.
+6. **The date to be online by**: the race's candidates by 31 January 2027,
+   before sponsorships open; the official list replaces the rule within two
+   days of its publication.
+
+## Build plan
+
+One session per line, in this order: each needs the one before.
+
+| #   | Session                     | Produces                                                                                             | State |
+| --- | --------------------------- | ---------------------------------------------------------------------------------------------------- | ----- |
+| 1   | Sources                     | A section of `docs/data-sources.md` per source of decision 3, answering _Not done_ below; no code    | to do |
+| 2   | Earlier Assemblée records   | The candidates' own votes in the 15th and 16th legislatures, as a dataset, with its protocol type    | to do |
+| 3   | European Parliament records | The same record for a member of the European Parliament                                              | to do |
+| 4   | Candidate pages             | `/candidats` and `/candidats/<name>`, their skeletons, prerender, sitemap, links from the disclosure | to do |
+| 5   | Official list               | The Conseil constitutionnel's list in place of the race's rule, when it is published (by 26 March)   | to do |
+
+- **A vote of a closed legislature links to its page on the publisher's
+  site.** on-record builds no scrutin page for the 15th and 16th: the deploy
+  already weighs 576 MiB in 4 455 files with one legislature and three years
+  of the Senate (limits in `docs/architecture.md`). Session 1 measures what
+  the two dumps weigh.
+- Sessions 2 and 3 keep only the votes of the people who are or were
+  candidates, read from whole dumps that never change: the nightly run must
+  not download them again.
 
 ## Not done
 
-- **The sources of decision 3 are not verified.** For each line marked so:
-  does the open data exist, in what format, over what period, under what
-  licence, and how does an absence appear. `docs/data-sources.md` only says
+- **The sources of decision 3 are not verified** (session 1). For the
+  Assemblée's 15th and 16th legislatures and the European Parliament: does
+  the open data exist, at what address, in what format and size, over what
+  period, under what licence, does a person keep one identifier across
+  mandates, and how does an absence appear. `docs/data-sources.md` only says
   the Assemblée publishes one repository per legislature, and
   `docs/product.md` names HowTheyVote.eu for the European Parliament. Each
   source chosen gets its section in `docs/data-sources.md` before its
   ingestion code.
 - The convocation decree: check it when it is published, it fixes the dates.
-- Polls and events after 17 December 2026.
+- Polls and events after 17 December 2026: `pnpm race:polls`.
 
 ## How to verify, once built
 

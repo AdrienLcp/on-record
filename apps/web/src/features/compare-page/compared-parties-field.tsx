@@ -23,7 +23,8 @@ type ComparedPartiesFieldProps = {
 
 /**
  * One chip per party in the race, none pressed comparing them all, and who
- * chose that list folded underneath (principle 7).
+ * chose that list folded underneath (principle 7). A candidate's party that
+ * no group votes for keeps its chip, which cannot be pressed and says why.
  */
 export const ComparedPartiesField: React.FC<ComparedPartiesFieldProps> = ({
   groups,
@@ -64,6 +65,14 @@ export const ComparedPartiesField: React.FC<ComparedPartiesFieldProps> = ({
               </ToggleChip>
             )
           })}
+          {PRESIDENTIAL_RACE.partiesWithoutGroup.map((party) => (
+            <ToggleChip id={party.id} isDisabled key={party.id}>
+              {translate(`party.names.${party.id}`)}
+              <span className='compared-party-group'>
+                {translate('party.noVote')}
+              </span>
+            </ToggleChip>
+          ))}
         </ToggleChipGroup>
       </div>
       <details className='race-details'>

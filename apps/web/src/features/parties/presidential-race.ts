@@ -99,6 +99,9 @@ export const PRESIDENTIAL_RACE = {
   parties: CANDIDATES.map((candidate) => candidate.party).filter(
     votesThroughGroup
   ),
+  partiesWithoutGroup: CANDIDATES.map((candidate) => candidate.party).filter(
+    (party) => !votesThroughGroup(party)
+  ),
   polls: {
     count: 14,
     from: '2026-11-24',

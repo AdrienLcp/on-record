@@ -1,11 +1,13 @@
 import type React from 'react'
 
 import { RaceChipBones } from '@/features/parties/party-filter-skeleton'
+import { PRESIDENTIAL_RACE } from '@/features/parties/presidential-race'
 import { searchParamNames } from '@/infrastructure/router/navigation'
 import type { PageSkeletonProps } from '@/infrastructure/router/page-skeletons'
 import { PageIntro } from '@/presentation/components/page-intro'
 import { RecordCard } from '@/presentation/components/record-card'
 import {
+  ChipBone,
   FieldBones,
   InlineBone,
   LoadingWords,
@@ -57,6 +59,14 @@ export const ComparisonSkeleton: React.FC<ComparisonSkeletonProps> = ({
           </span>
           <span className='toggle-chips'>
             <RaceChipBones />
+            {PRESIDENTIAL_RACE.partiesWithoutGroup.map((party) => (
+              <ChipBone key={party.id}>
+                {translate(`party.names.${party.id}`)}
+                <span className='compared-party-group'>
+                  {translate('party.noVote')}
+                </span>
+              </ChipBone>
+            ))}
           </span>
         </div>
         <details className='race-details'>
