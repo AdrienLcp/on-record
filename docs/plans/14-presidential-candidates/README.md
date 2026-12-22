@@ -1,9 +1,9 @@
 # 14 — Presidential candidates
 
 **State: researched and decided on 22 December 2026; the race list is
-revised, the sources are verified and the candidates' votes in the
-Assemblée's 15th and 16th legislatures are a dataset. Their European
-Parliament records and their pages are not built.** _Build plan_ below says
+revised, the sources are verified, and the candidates' votes in the
+Assemblée's 15th and 16th legislatures and in the European Parliament since
+July 2009 are datasets. Their pages are not built.** _Build plan_ below says
 which session comes next.
 
 **Reading this step.** This file is enough to decide. The three notes beside
@@ -97,7 +97,7 @@ Nineteen more declared candidates never sat (`candidates.md`, section 2).
 | Assemblée, 17th legislature          | Le Pen, Attal, Batho, Becht                                                  | ingested                          |
 | Senate since October 2023            | Retailleau                                                                   | ingested                          |
 | Assemblée, 15th and 16th (2017–2024) | Mélenchon, Roussel, Dupont-Aignan; earlier years of Le Pen, Attal and others | ingested as a dataset, no page    |
-| European Parliament roll calls       | Glucksmann (his only record); earlier years of Le Pen, Mélenchon; Philippot  | not ingested, verified from 2009  |
+| European Parliament roll calls       | Glucksmann (his only record); earlier years of Le Pen, Mélenchon; Philippot  | a dataset from July 2009, no page |
 | Assemblée, 14th (2012–2017)          | Philippe, Bertrand; earlier years of Dupont-Aignan, Batho, Lassalle          | not ingested, dump seen           |
 | Senate before October 2023           | Retailleau 2004–2023, Mélenchon                                              | not ingested, source not verified |
 | Assemblée, 13th and earlier          | earlier years of Dupont-Aignan, Bertrand, Lassalle, Retailleau               | not ingested, source not verified |
@@ -153,6 +153,28 @@ reopened.
    are delegated and the spring 2020 votes prove no presence: a ratio would
    read as attendance. Taken while building session 2; reopening it means
    ingestion also counts the scrutins held while the person sat.
+10. **No participation figure at the European Parliament either, no outcome
+    and no group on a ballot.** Names are recorded on part of the votes
+    only, so a text with no line is not an absence, and a ratio over roll
+    calls would read as one. The API names a vote's voters without their
+    group, and the files of 2009–2019 print no outcome; the line links to
+    the day's document, which prints both. Taken while building session 3.
+11. **A vote is given the title of its text only when the Parliament's own
+    files tie the two**, never by resemblance: 97 % of the ballots of
+    2009–2019, 80 % of 2019–2024, all since. The others show the vote's own
+    label (« A9-0036/2021 - Markus Ferber - Am 23 »). A wrong title on a
+    candidate's vote costs more than a terse one. Session 3.
+12. **The terms that ended are read once and their extract is committed**
+    (`closed-term-ballots.json.gz`, 0.8 MB): 1.1 GB and three hours of
+    requests that a lost CI cache would start again, at a publisher that
+    asks for two seconds between requests. The nightly run reads the running
+    term only. Session 3; reopening it means storing the extract outside
+    the repository.
+13. **The XML files of 2009–2019 are downloaded with curl, under its own
+    name.** The Parliament's file server answers 403 to Node's `fetch` and
+    200 to curl; the site sends no borrowed client name to get through a
+    filter. If the server ever refuses curl too, the answer is to ask the
+    Parliament, since the frozen extract no longer needs it. Session 3.
 
 ## Build plan
 
@@ -162,7 +184,7 @@ One session per line, in this order: each needs the one before.
 | --- | --------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
 | 1   | Sources                     | A section of `docs/data-sources.md` per source of decision 3; no code                                | done, 22 December |
 | 2   | Earlier Assemblée records   | The candidates' own votes in the 15th and 16th legislatures, as a dataset, with its protocol type    | done, 22 December |
-| 3   | European Parliament records | The same record for a member of the European Parliament                                              | to do             |
+| 3   | European Parliament records | The same record for a member of the European Parliament                                              | done, 22 December |
 | 4   | Candidate pages             | `/candidats` and `/candidats/<name>`, their skeletons, prerender, sitemap, links from the disclosure | to do             |
 | 5   | Official list               | The Conseil constitutionnel's list in place of the race's rule, when it is published (by 26 March)   | to do             |
 
@@ -175,7 +197,8 @@ One session per line, in this order: each needs the one before.
 - Sessions 2 and 3 keep only the votes of the people who are or were
   candidates, read from whole dumps that never change: the nightly run must
   not download them again. The Assemblée's two zips are asked for with their
-  `ETag` each night and answer 304.
+  `ETag` each night and answer 304; the European Parliament's closed terms
+  are frozen in the repository (decision 12).
 
 ### Session 2 — what was built, and what session 4 reads
 
@@ -208,44 +231,68 @@ One session per line, in this order: each needs the one before.
   legislative file. Both zips are cited on the method page
   (`assembly-scrutins-15`, `assembly-scrutins-16`).
 
-### Session 3 — what to build, from which files
+### Session 3 — what was built, and what session 4 reads
 
 Everything measured is in `docs/data-sources.md`, _European Parliament —
-roll-call votes_: read it first.
+roll-call votes_ (_How it is read_, _What ingestion found_).
 
-- **From session 2**: the record to mirror is `ClosedLegislatureRecord`, a
-  `RecordedBallot` carrying the vote's own facts; a zip too large for memory
-  is read one file at a time (`visitJsonFiles`, as
-  `readClosedLegislatureRecords` does in `ingest-service.ts`); and the
-  download cache names a file after the last segment of its URL, so two
-  files of the same name need a folder each.
-
-- **One publisher, the Parliament itself**, so the citation is the only
-  duty. HowTheyVote.eu and Parltrack would put the dataset under the Open
-  Database License.
-- **Since July 2019** (Glucksmann): the Open Data API, one JSON per sitting.
-  The 9th term (257 MB) is read once; the 10th has its last weeks read again
-  every night, because past sittings are published again.
-- **July 2009 to July 2019** (Le Pen, Mélenchon, Philippot): one XML per
-  sitting day under `/RegData/`, about 850 MB in 416 files, read once. The
-  members are found by an internal number the section gives, checked for
-  these three only.
-- **Before July 2009** (Le Pen's first term): PDF only, not read (decision
-  7). The record says it starts in July 2009.
-- **What the page must say, so the dataset must carry it**: only part of the
-  Parliament's votes are roll calls, so a text with no line is not an
-  absence; a correction never changes the result.
-- A vote links to its sitting day's PDF on the Parliament's site and gives
-  its number in it: the Parliament has no page per vote.
-- **The first read is heavy**: about 1.2 GB in 820 requests, two seconds
-  apart as the Parliament asks, so half an hour. Keep what was read where a
-  lost cache cannot make the nightly run do it again.
+- **The dataset**: `european-parliament/members/<member number>.json`, one
+  file a person (`EuropeanParliamentRecord` in
+  `packages/protocol/src/european-parliament/member-record.ts`, path in
+  `datasetPaths.europeanParliamentRecord`). For each term the person sat in
+  since July 2009, oldest first: their seat periods and their ballots,
+  newest first. A `RollCallBallot` has the vote's date, its `number` in the
+  day's document, its own label (`title`), the French title of the text
+  when the files tie it (`subject`, else `null`), the position, and the
+  position declared afterwards (`correction`).
+- **Measured**: 4 files, 12.4 MB. Le Pen 4,684 ballots in the 7th term and
+  4,151 in the 8th; Mélenchon 4,969 and 4,424; Philippot 7,621 in the 8th;
+  Glucksmann 18,559 in the 9th and 5,702 in the running one. No ballot
+  falls outside a seat period.
+- **Glucksmann's file weighs 6.3 MB** and grows each session week: the page
+  reads it as the route's other heavy datasets are read, never awaited, and
+  a split by term is the first thing to try if the page is slow.
+- **The list of people** is
+  `apps/ingest/src/domain/european-parliament-votes/presidential-candidate-members.ts`:
+  the public number, and for a member who sat before July 2019 the internal
+  number of the XML files. It moves to `packages/protocol` with the
+  Assemblée's list. A change to it needs `pnpm european-parliament:freeze`
+  (`docs/operations/freezing-the-european-parliament.md`).
+- **What the page says from this dataset**:
+  - names are recorded on part of the votes only, so the page counts
+    recorded votes and shows no participation figure (decision 10);
+  - Marine Le Pen's record starts in July 2009: `termsNotRead` holds her
+    2004–2009 term, which the page names (decision 7);
+  - a correction never changes a vote's result, and none is published by
+    member before July 2019 (`hasCorrections` is false on those terms);
+  - a ballot without `subject` shows its label alone (decision 11), and
+    749 of Glucksmann's labels are in English (`titleLanguage`, to set
+    `lang` on the element).
+- **A vote links to its sitting day's document** on the Parliament's site,
+  where it bears the ballot's `number`; `official-urls.ts` builds the
+  address from the term and the date:
+  `https://www.europarl.europa.eu/RegData/seance_pleniere/proces_verbal/<yyyy>/<mm-dd>/liste_presence/P<term>_PV(<yyyy>)<mm-dd>(RCV)_XC.pdf`
+  for the 7th to 9th terms, ending `_FR.pdf` for the 10th.
+- **Citation**: both sources are on the method page
+  (`european-parliament-votes`, CC BY 4.0;
+  `european-parliament-roll-call-files`, the Parliament's legal notice),
+  and its licence paragraph names the Parliament. A candidate's page cites
+  « © Union européenne – Source : Parlement européen » with its votes.
+- **The nightly run** asks the Parliament for about thirty files, two
+  seconds apart; its first run in CI reads the whole running term, about
+  270 files and 40 minutes.
 
 ## Not done
 
 - The Congress vote of 4 March 2024 is not read (decision 8).
 - The rule behind the delegations of October 2020 to June 2021 in the
   Assemblée was not looked up (`docs/data-sources.md`).
+- The European Parliament before July 2009 is not read (decision 7), and the
+  9th term's XML files, which could give more ballots of 2019–2024 the
+  title of their text, were not tried.
+- The licence of the Parliament's XML files of 2009–2019 asks that « the
+  entire item is reproduced »: whether a member's votes taken out of them
+  fit was not settled (`docs/data-sources.md`, _Where_).
 - The convocation decree: check it when it is published, it fixes the dates.
 - Polls and events after 17 December 2026: `pnpm race:polls`.
 

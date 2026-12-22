@@ -2,8 +2,20 @@ import { OPEN_LICENCE_URL } from './official-urls'
 
 /** A licence a source is published under, as the sources page cites it. */
 export type SourceLicence = {
-  name: 'licenceOuverte'
+  name: 'creativeCommonsBy4' | 'europeanParliamentNotice' | 'licenceOuverte'
   url: string
+}
+
+/** The licence of the European Parliament's Open Data API. */
+const CREATIVE_COMMONS_BY_4: SourceLicence = {
+  name: 'creativeCommonsBy4',
+  url: 'https://creativecommons.org/licenses/by/4.0/deed.fr'
+}
+
+/** The notice the European Parliament's site puts its own files under. */
+const EUROPEAN_PARLIAMENT_NOTICE: SourceLicence = {
+  name: 'europeanParliamentNotice',
+  url: 'https://www.europarl.europa.eu/legal-notice/fr/'
 }
 
 const LICENCE_OUVERTE: SourceLicence = {
@@ -25,6 +37,8 @@ const SOURCE_LICENCES = {
   'assembly-scrutins-15': LICENCE_OUVERTE,
   'assembly-scrutins-16': LICENCE_OUVERTE,
   'constituency-contours': LICENCE_OUVERTE,
+  'european-parliament-roll-call-files': EUROPEAN_PARLIAMENT_NOTICE,
+  'european-parliament-votes': CREATIVE_COMMONS_BY_4,
   'hatvp-declarations': LICENCE_OUVERTE,
   'insee-commune-moves': LICENCE_OUVERTE,
   'insee-communes': LICENCE_OUVERTE,

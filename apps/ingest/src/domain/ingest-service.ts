@@ -56,6 +56,14 @@ import {
   postcodesSource
 } from '@/domain/constituencies/constituency-sources.ts'
 import {
+  readEuropeanParliamentRecords,
+  refreshRunningTerm
+} from '@/domain/european-parliament-votes/european-parliament-service.ts'
+import {
+  openDataApiSource,
+  rollCallFilesSource
+} from '@/domain/european-parliament-votes/european-parliament-sources.ts'
+import {
   type HatvpDatasets,
   type InterestsFileReader,
   toHatvpDatasets
@@ -81,7 +89,7 @@ import {
   isNewerVersion,
   isSameContent
 } from '@/domain/source-version.ts'
-import { now } from '@/infrastructure/clock.ts'
+import { now, today } from '@/infrastructure/clock.ts'
 import {
   hasPublishedDatasets,
   replaceDatasets
@@ -110,7 +118,8 @@ import { readXml } from '@/infrastructure/xml-reader.ts'
 /** A new version its source's validation refused, and the cached copy kept in its place. */
 export type RejectedDownload = {
   error: IngestError
-  keptCopySavedAt: Temporal.Instant
+  /** `null` when the file was read for the first time: there is no copy, and it is left out. */
+  keptCopySavedAt: Temporal.Instant | null
   sourceId: string
 }
 
@@ -507,16 +516,57 @@ const readConstituencyArchives = async (
 }
 
 /**
+ * The European Parliament's votes as two sources of the run: the running
+ * term, read through the API each night, and the terms that ended, frozen
+ * in the repository and never downloaded here.
+ */
+const refreshEuropeanParliament = async ({
+  cacheDir,
+  day,
+  reportRejectedDownload
+}: {
+  cacheDir: string
+  day: Temporal.PlainDate
+  reportRejectedDownload: (rejection: RejectedDownload) => void
+}): Promise<Result<SourceCheck[], IngestError>> => {
+  const refresh = await refreshRunningTerm({ cacheDir, today: day })
+  if (refresh.status === 'failure') return refresh
+  for (const refusedFile of refresh.data.refusedFiles) {
+    reportRejectedDownload({ ...refusedFile, sourceId: openDataApiSource.id })
+  }
+  return Result.success([
+    {
+      hasChanged: refresh.data.hasChanged,
+      isReachable: refresh.data.isReachable,
+      rejectedDownload: null,
+      source: {
+        ...openDataApiSource,
+        lastModified: refresh.data.lastModified
+      }
+    },
+    {
+      hasChanged: false,
+      isReachable: true,
+      rejectedDownload: null,
+      source: { ...rollCallFilesSource, lastModified: null }
+    }
+  ])
+}
+
+/**
  * One ingest run: refresh every source, and unless none changed and datasets
  * already exist (or `force`), rebuild and replace every dataset.
  */
 export const ingest = async ({
   cacheDir,
+  closedTermBallotsFile,
   dataDir,
   force,
   reportRejectedDownload
 }: {
   cacheDir: string
+  /** The European Parliament ballots of the terms that ended, kept in the repository. */
+  closedTermBallotsFile: string
   dataDir: string
   force: boolean
   /** Told of each refused download as it happens, so a later failure of the run cannot hide it. */
@@ -532,6 +582,14 @@ export const ingest = async ({
     }
     checks.push(check.data)
   }
+  const day = today()
+  const europeanParliament = await refreshEuropeanParliament({
+    cacheDir,
+    day,
+    reportRejectedDownload
+  })
+  if (europeanParliament.status === 'failure') return europeanParliament
+  checks.push(...europeanParliament.data)
   const sourceChanges = Object.fromEntries(
     checks.map((check) => [check.source.id, check.hasChanged])
   )
@@ -569,6 +627,14 @@ export const ingest = async ({
   if (closedLegislatureRecords.status === 'failure') {
     return closedLegislatureRecords
   }
+  const europeanParliamentRecords = await readEuropeanParliamentRecords({
+    cacheDir,
+    closedTermBallotsFile,
+    today: day
+  })
+  if (europeanParliamentRecords.status === 'failure') {
+    return europeanParliamentRecords
+  }
   const amendments = await readAmendments(cacheDir, assembly.data)
   if (amendments.status === 'failure') return amendments
   const senate = await readSenate(cacheDir)
@@ -595,6 +661,7 @@ export const ingest = async ({
     assembly: assembly.data,
     closedLegislatureRecords: closedLegislatureRecords.data,
     constituencies: constituencies.data,
+    europeanParliamentRecords: europeanParliamentRecords.data,
     hatvp: hatvp.data,
     meta,
     senate: senate.data

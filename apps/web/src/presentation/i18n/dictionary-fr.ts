@@ -841,7 +841,7 @@ export const FR_DICTIONARY = defineDictionary({
       'La position d’un groupe sur un scrutin est le choix le plus fréquent de ses députés qui ont voté : pour, contre ou abstention. En cas d’égalité, le groupe est « sans majorité ». Les fichiers de l’Assemblée contiennent bien une position de groupe, mais elle contredit les votes des membres sur environ 3 % des scrutins, et le site de l’Assemblée ne l’affiche pas : le site la recalcule donc à partir des votes nominatifs, qui sont affichés sur chaque scrutin. Le Sénat ne publie aucune position de groupe : elle est calculée de la même façon à partir des votes de ses sénateurs.',
     groupPositionTitle: 'La position d’un groupe',
     licence:
-      'Les données de l’Assemblée nationale, du Sénat et de la HATVP sont publiées sous <licence>Licence Ouverte</licence> : on peut les réutiliser en citant leur source, ce que fait chaque page. Les déclarations de patrimoine des parlementaires, que la loi réserve à la consultation en préfecture, ne sont jamais reprises.',
+      'Les données de l’Assemblée nationale, du Sénat et de la HATVP sont publiées sous <licence>Licence Ouverte</licence> : on peut les réutiliser en citant leur source, ce que fait chaque page. Les votes au Parlement européen viennent de ses propres publications (© Union européenne, source : Parlement européen). Les déclarations de patrimoine des parlementaires, que la loi réserve à la consultation en préfecture, ne sont jamais reprises.',
     licenceTitle: 'Licence',
     principlesTitle: 'Les règles que le site s’impose',
     source: {
@@ -849,6 +849,8 @@ export const FR_DICTIONARY = defineDictionary({
         date: { day: ON_DAY }
       }),
       licences: {
+        creativeCommonsBy4: 'CC BY 4.0',
+        europeanParliamentNotice: 'Avis juridique du Parlement européen',
         licenceOuverte: 'Licence Ouverte'
       },
       names: {
@@ -867,6 +869,10 @@ export const FR_DICTIONARY = defineDictionary({
           'Scrutins publics de la 16e législature (2022-2024)',
         'constituency-contours':
           'Contours des circonscriptions législatives (data.gouv.fr)',
+        'european-parliament-roll-call-files':
+          'Votes par appel nominal au Parlement européen, de juillet 2009 à juillet 2019',
+        'european-parliament-votes':
+          'Votes par appel nominal au Parlement européen depuis juillet 2019',
         'hatvp-declarations':
           'Déclarations d’intérêts et de patrimoine des parlementaires (HATVP)',
         'insee-commune-moves':

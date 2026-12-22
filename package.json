@@ -26,6 +26,7 @@
     "ci:watch": "node scripts/operations/ci-watch.ts",
     "deps:upgrade": "corepack use pnpm@latest && pnpm -r up -L && biome migrate --write",
     "dev": "pnpm --filter @on-record/web dev",
+    "european-parliament:freeze": "pnpm --filter @on-record/ingest freeze:european-parliament",
     "hosting:create": "node scripts/operations/create-hosting.ts",
     "ingest": "pnpm --filter @on-record/ingest start",
     "lighthouse": "pnpm --filter @on-record/web lighthouse",

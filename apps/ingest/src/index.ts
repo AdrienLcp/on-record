@@ -1,5 +1,11 @@
 import { ingest } from '@/domain/ingest-service.ts'
-import { CACHE_DIR, DATA_DIR, githubOutputFile, isForcedRun } from '@/env.ts'
+import {
+  CACHE_DIR,
+  CLOSED_TERM_BALLOTS_FILE,
+  DATA_DIR,
+  githubOutputFile,
+  isForcedRun
+} from '@/env.ts'
 import { reportIngestOutcome } from '@/report-ingest-outcome.ts'
 import { reportRejectedDownload } from '@/report-rejected-download.ts'
 
@@ -19,6 +25,7 @@ Exits 0 once the datasets are written, 1 when a source fails.`)
 
 const outcome = await ingest({
   cacheDir: CACHE_DIR,
+  closedTermBallotsFile: CLOSED_TERM_BALLOTS_FILE,
   dataDir: DATA_DIR,
   force: isForcedRun(),
   reportRejectedDownload: (rejection) =>

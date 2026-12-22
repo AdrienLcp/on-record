@@ -20,6 +20,15 @@ export const CACHE_DIR = resolve(REPOSITORY_ROOT, '.cache/open-data')
 /** Where the datasets are published, under the paths of `datasetPaths`. */
 export const DATA_DIR = resolve(REPOSITORY_ROOT, '.data')
 
+/**
+ * The European Parliament ballots of the terms that ended, kept in the
+ * repository: `pnpm european-parliament:freeze` writes it, the ingest reads it.
+ */
+export const CLOSED_TERM_BALLOTS_FILE = resolve(
+  import.meta.dirname,
+  'domain/european-parliament-votes/closed-term-ballots.json.gz'
+)
+
 /** Whether this run rebuilds the datasets even when no source changed. */
 export const isForcedRun = (): boolean =>
   readEnv().INGEST_FORCE === 'true' || process.argv.includes(FORCE_FLAG)

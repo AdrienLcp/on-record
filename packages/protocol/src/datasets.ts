@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import type { DepartmentCode, DeputyId, OrganId } from './assembly/official-ids'
+import type { EuropeanParliamentMemberId } from './european-parliament/member-record'
 import type { SenatorId } from './senate/senate-ids'
 
 /** Where the site serves the datasets from, relative to its origin. */
@@ -20,6 +21,8 @@ export const datasetPaths = {
     `hatvp/deputies/${deputyId}.json`,
   deputyRecord: (deputyId: DeputyId): string =>
     `assembly/deputies/${deputyId}.json`,
+  europeanParliamentRecord: (memberId: EuropeanParliamentMemberId): string =>
+    `european-parliament/members/${memberId}.json`,
   groupRecord: (groupId: OrganId): string => `assembly/groups/${groupId}.json`,
   groups: 'assembly/groups.json',
   highlights: 'assembly/highlights.json',

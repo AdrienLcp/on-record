@@ -28,6 +28,10 @@ import {
   datasetsMetaSchema
 } from '@on-record/protocol/datasets.ts'
 import { MAX_PUBLISHED_FILES } from '@on-record/protocol/deploy-budget.ts'
+import {
+  type EuropeanParliamentRecord,
+  europeanParliamentRecordSchema
+} from '@on-record/protocol/european-parliament/member-record.ts'
 
 import type { AmendmentDatasets } from '@/domain/assembly-amendments/amendment-datasets.ts'
 import type { AssemblyDatasets } from '@/domain/assembly-votes/assembly-datasets.ts'
@@ -59,6 +63,7 @@ export const toDatasetFiles = ({
   assembly,
   closedLegislatureRecords,
   constituencies,
+  europeanParliamentRecords,
   hatvp,
   meta,
   senate
@@ -67,6 +72,7 @@ export const toDatasetFiles = ({
   assembly: AssemblyDatasets
   closedLegislatureRecords: readonly ClosedLegislatureRecord[]
   constituencies: ConstituencyDatasets
+  europeanParliamentRecords: readonly EuropeanParliamentRecord[]
   hatvp: HatvpDatasets
   meta: DatasetsMeta
   senate: SenateDatasets
@@ -146,6 +152,14 @@ export const toDatasetFiles = ({
         dataset: 'closedLegislatureRecord',
         path: datasetPaths.closedLegislatureRecord(record.deputyId),
         schema: closedLegislatureRecordSchema,
+        value: record
+      })
+    ),
+    ...europeanParliamentRecords.map((record) =>
+      encodeDataset({
+        dataset: 'europeanParliamentRecord',
+        path: datasetPaths.europeanParliamentRecord(record.memberId),
+        schema: europeanParliamentRecordSchema,
         value: record
       })
     ),

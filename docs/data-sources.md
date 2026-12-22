@@ -572,8 +572,9 @@ with nominal lists in another shape (`pour`, `contre`, no `parDelegation`).
 
 ## European Parliament — roll-call votes
 
-Verified on 2026-12-22 on downloaded samples. Read for the candidates who sat
-there (step 14); nothing here is ingested yet.
+Verified on 2026-12-22 on downloaded samples, and ingested since that day for
+the candidates who sat there (step 14): _How it is read_ and _What ingestion
+found_, below, say what the whole files taught.
 
 **Kept: the Parliament's own files, for every term.** HowTheyVote.eu and
 Parltrack are both under the Open Database License: a dataset derived from
@@ -584,30 +585,37 @@ Parliament lacks.
 | ---- | ------------------ | ------------------------ | ------------------- | -------------- | ------------------------------- |
 | 10th | from 2024-07-16    | API, XML                 | 7,092 to 2026-12-17 | 7,091          | 4,245, stops on 2026-03-26      |
 | 9th  | 2019-07 to 2024-07 | API, XML                 | 19,274              | 19,277         | 18,854                          |
-| 8th  | 2014-07 to 2019-07 | XML                      | ≈ 10,270            | none           | 11,316 rows, ≈ 1,040 duplicates |
-| 7th  | 2009-07 to 2014-07 | XML                      | 6,970               | none           | 4,371 (59 of 186 sitting days)  |
+| 8th  | 2014-07 to 2019-07 | XML                      | 10,281              | none           | 11,316 rows, ≈ 1,040 duplicates |
+| 7th  | 2009-07 to 2014-07 | XML                      | 7,017               | none           | 4,371 (59 of 188 sitting days)  |
 | 6th  | 2004-07 to 2009-07 | PDF and DOC only         | ≈ 6,344             | none           | 5,862 (18 sitting days missing) |
 
-The 6th and 8th totals are partly counted: 23 of the 8th's 230 files, and for
-the 6th the 18 PDFs Parltrack lacks added to Parltrack's count.
+The 6th total is partly counted: the 18 PDFs Parltrack lacks added to
+Parltrack's count.
 
 ### Where
 
 - **9th and 10th terms — the Open Data API.**
   `https://data.europarl.europa.eu/api/v2/meetings/MTG-PL-<yyyy-mm-dd>/decisions?format=application%2Fld%2Bjson`,
   one JSON-LD per sitting (1.2 MB for 2019-11-28, 96 votes); the sittings of
-  a year are at `/meetings?year=<yyyy>`. 257 MB for the 9th term, 133 MB for
-  the 10th so far, 407 sittings. CC BY 4.0
+  a year are at `/meetings?year=<yyyy>`. 277 MB for the 9th term, 192 MB for
+  the 10th so far, vote results included: 407 sittings, 39 of them without
+  a decision. CC BY 4.0
   (`https://data.europarl.europa.eu/en/developer-corner/opendata-api`). At
   most 500 requests in 5 minutes per end point; `robots.txt` asks for two
   seconds between requests. No `ETag`, and `If-Modified-Since` is ignored.
-  404 for any sitting before July 2019.
+  404 for any sitting before July 2019, and for a sitting day without a
+  vote; `/vote-results` answers 204 for such a day, and `/meetings?year=`
+  204 before 2014. A file takes the server 6 to 8 seconds.
 - **7th and 8th terms — XML, one file per sitting day.**
   `https://www.europarl.europa.eu/RegData/seance_pleniere/proces_verbal/<yyyy>/<mm-dd>/liste_presence/P<term>_PV(<yyyy>)<mm-dd>(RCV)_XC.xml`
-  (5.2 MB for 2010-10-20, 97 votes). 186 days in the 7th term, 230 in the
-  8th, about 350 MB and 500 MB. `ETag`, `Last-Modified`, 304 on a conditional
-  GET. Nothing lists the sitting days of the 7th term: they were found by
-  asking for each date.
+  (5.2 MB for 2010-10-20, 97 votes). 188 days in the 7th term, 230 in the
+  8th, 344 MB and 462 MB. `ETag`, `Last-Modified`, 304 on a conditional
+  GET. Nothing lists the sitting days before 2014: they were found by asking
+  for each weekday, and are kept in `roll-call-file-days.ts`.
+- **The file server filters on the client's name.** It answers 403 to Node's
+  `fetch` and to a client that names itself, 200 to curl. The files are
+  downloaded with curl under its own name (`curl-download.ts`), never under
+  a borrowed one.
 - **6th term — no XML.** The same folder holds
   `P6_PV(<yyyy>)<mm-dd>(RCV)_XC.pdf` (468 KB for 2005-12-13) and `.doc`, on
   208 days.
@@ -624,7 +632,12 @@ the 6th the 18 PDFs Parltrack lacks added to Parltrack's count.
 ### How a vote reads
 
 - A vote keeps one number in every source: `notation_votingId` in the API,
-  `Identifier` in the XML (75494, 203350).
+  `Identifier` in the XML (75494, 203350), which the files from June 2017
+  drop. What every file has is the vote's rank in its day's roll-call list,
+  the number it bears in the day's PDF: the end of
+  `recorded_in_a_realization_of` in the API
+  (`PV-9-2019-11-28-RCV-ITM-035`), the position in the XML (its `Number`
+  from June 2017).
 - API: `had_voter_favor`, `had_voter_against`, `had_voter_abstention` list
   `person/<id>`; `number_of_votes_*` the totals; `decision_method` how it
   was taken. Only a decision that names voters is a roll call (24 of the 98
@@ -645,13 +658,18 @@ the 6th the 18 PDFs Parltrack lacks added to Parltrack's count.
   A7-0263/2010 - Résolution législative »). The text voted has a readable
   French title in `/meetings/<sitting>/vote-results`, from 2004 on (« Accord
   de partenariat et de coopération CE/Ouzbékistan et commerce bilatéral de
-  textiles (résolution) »). They join by `DlvId` = `notation_dlvId` in the
-  9th and 10th terms (96 of 96, 67 of 67 on two days), by document number
-  before (74 of 74 on 2016-12-14, 64 of 97 on 2010-10-20, the misses being
-  budget amendments).
+  textiles (résolution) »). The XML joins them by `DlvId` =
+  `notation_dlvId` in the 9th and 10th terms (96 of 96, 67 of 67 on two
+  days), by document number before (74 of 74 on 2016-12-14, 64 of 97 on
+  2010-10-20, the misses being budget amendments). The API's decisions name
+  their vote result (`inverse_consists_of`) in the 10th term, all 7,092
+  roll calls, and for 1,767 of the 9th's 19,274; the others are joined by
+  the document their label cites.
 - **No page per vote** was found on the Parliament's site: a vote links to
   its sitting day's PDF, numbered by vote, the XML's address ending in
-  `.pdf` (`_FR.pdf` in the 10th term).
+  `.pdf`: `P7_PV(2010)10-20(RCV)_XC.pdf` for the 7th, 8th and 9th terms,
+  `P10_PV(2026)11-26(RCV)_FR.pdf` for the 10th (each checked, the other
+  ending answering 404).
 
 ### Traps
 
@@ -672,14 +690,103 @@ the 6th the 18 PDFs Parltrack lacks added to Parltrack's count.
   person" (Rule 193). A proxy vote around childbirth was backed by the
   Parliament on 2026-11-12 and is not in force (read in a search result
   only).
-- Some files of the 8th term have another shape (2017-12-13, 2019-04-17):
-  `<Member.Name MepId>`, and corrections by name only.
+- The 89 files from 2017-06-01 on have another shape: `<Member.Name
+  MepId>`, a `Number` in place of the `Identifier`, and corrections by name
+  only.
 - **A past sitting is published again**: the file of 2026-11-26 changed on
   2026-12-21, the API's sitting of 2026-03-26 on 2026-11-04. The running
   term needs its last weeks read again every night and the whole term now
   and then; a closed term is read once.
 - The roll calls of 2026-12-17 were out the same evening, their French file
   the next afternoon.
+- **Nine sittings label their votes in every language but French** (802
+  roll calls: 2021-06-07, 2021-10-06, 2021-12-15, 2022-02-16, 2022-05-05,
+  2023-05-10, 2024-02-08, 2024-03-12, 2024-04-10): the English label is kept
+  and the ballot says so (`titleLanguage`).
+- **Two answers of the API to one request differ byte for byte.** A list is
+  written as a set, in an order that changes each time: the decisions of a
+  vote result (`consists_of`), the members present at a sitting
+  (`had_participant_person`). Asked for again minutes later, 12 vote
+  results and the list of 2026 came back with other bytes and the same
+  content; a comparison of bytes would rebuild and deploy the site every
+  night.
+- **The list of a year's sittings does not write its dates one way**: plain
+  `activity_date` from 2020, an object under `eli-dl:activity_date` in the
+  list of 2019. A reader that wants the first reads 2019 as a year without a
+  sitting, silently; the day is taken from `activity_id`
+  (`MTG-PL-2019-07-02`), which every year has.
+- **Two files are dated the day before the one they are of** (2018-01-18 and
+  2018-05-03: `Sitting.Date` and each vote's `Date` say the 17th and the
+  2nd), while the time printed in each label is of the day in the address.
+  `raw-roll-call-file.ts` names them; any other file dated otherwise than
+  its address fails the freeze.
+- The label of a vote of June 2017 on ends with the time it was taken
+  (`… - Am 12 13/12/2017 13:06:38.000`), which is cut off.
+- **The API's vote results do not list every text voted.** Of the 9th
+  term's 3,432 entries, 69 have no French title and 2 have a list of them
+  (several texts under one entry: left out), and a sitting of the
+  remote-voting months of 2020 and 2021 lists six texts for a hundred roll
+  calls. A vote whose text is not found has no `subject`, never another
+  text's.
+- In the XML a vote's label mixes text and links: `fast-xml-parser` loses
+  their order, and its `stopNodes` do not hold on a tag name with dots. The
+  labels are cut out of the raw text, in file order, and counted against the
+  votes.
+
+### How it is read
+
+- **The terms that ended are read once, by hand**
+  (`pnpm european-parliament:freeze`,
+  `docs/operations/freezing-the-european-parliament.md`), and the listed
+  members' ballots are committed as `closed-term-ballots.json.gz`: 1.1 GB
+  and three hours of requests that a lost CI cache would otherwise start
+  again. The file sits under `apps/ingest/src/` so that the datasets' cache
+  key changes with it, and names the members and terms it was read for:
+  `pnpm ingest` refuses it when its own list differs.
+- **The running term is read every night**, without a state of its own: a
+  sitting is asked for when it was never cached, when it is 42 days old or
+  less, and otherwise on the days its age is a multiple of 28. About thirty
+  requests a night, two seconds apart, and the whole term every four weeks.
+  The API sends the whole file each time; its content tells whether it
+  changed, each list taken as a set (`linked-data-content.ts`).
+- **The Parliament not answering never fails a run**: the cached copies
+  stand in and the rest is not asked for that night. A new file that does
+  not read is reported and left out. Only the first run, with no copy of
+  the members' files, needs the API.
+- **A file checks itself.** A listed member's internal number printed
+  beside another family name, a file dated another day than the one asked
+  for, a vote out of rank, a ballot on a day the member's own file gives no
+  seat for: each fails the freeze or the run.
+- **Not carried**: the political group a member voted in, a vote's outcome
+  (absent from the XML and from the 9th term's API), the Parliament's own
+  vote number (absent from the XML of June 2017 on), a correction by a
+  member who did not vote, and every correction before July 2019 (by name
+  only, or not published).
+
+### What ingestion found
+
+The members listed in `presidential-candidate-members.ts`, frozen and
+ingested on 2026-12-22: ballots, out of the term's roll-call votes. No ballot
+falls outside a seat period, which the member's own file gives
+(`/meps/<id>`), and no listed number is printed beside another name in the
+418 XML files.
+
+| Member             | Number | 7th, of 7,017 | 8th, of 10,281               | 9th, of 19,274 | 10th, of 7,092 to 2026-12-17 |
+| ------------------ | ------ | ------------- | ---------------------------- | -------------- | ---------------------------- |
+| Marine Le Pen      | 28210  | 4,684         | 4,151 (seat left 2017-06-18) | did not sit    | did not sit                  |
+| Jean-Luc Mélenchon | 96742  | 4,969         | 4,424 (seat left 2017-06-18) | did not sit    | did not sit                  |
+| Florian Philippot  | 110977 | did not sit   | 7,621                        | did not sit    | did not sit                  |
+| Raphaël Glucksmann | 197694 | did not sit   | did not sit                  | 18,559         | 5,702                        |
+
+- Marine Le Pen's record names her 6th term (2004-07-20 to 2009-07-13) as
+  not read. The first roll call of the 7th term is of 2009-09-15.
+- **A ballot has the French title of its text** for 97 % of the 7th and 8th
+  terms (25,119 of 25,849 ballots), 80 % of the 9th (14,865 of 18,559) and
+  every ballot of the 10th. The others have the vote's own label only.
+- 749 of Raphaël Glucksmann's ballots have an English label. 53 bear a
+  correction (39 in the 9th term, 14 in the 10th).
+- Four files, 12.4 MB: 6.3 MB for Raphaël Glucksmann, about 2 MB for each
+  of the others. `closed-term-ballots.json.gz` weighs 0.8 MB.
 
 ### The 6th term (2004–2009) is not read
 
@@ -701,6 +808,10 @@ taken (step 14, decision 7):
   Database License (`https://howtheyvote.eu/data`), from 2019-07-15 only,
   titles in English, no corrections, a weekly export. It has a page per vote
   (`https://howtheyvote.eu/votes/<number>`).
-- **Parltrack**: above; its 7th term holds 59 sitting days of 186.
+- **Parltrack**: above; its 7th term holds 59 sitting days of 188.
+- **The members present at each sitting** are in the year's list of
+  sittings (`had_participant_person`): seen, not read. A register of
+  presence would feed the participation figure the step refuses (step 14,
+  decision 10).
 - The VoteWatch Europe dataset (2004–2022) at the European University
   Institute answers 403 to a script: neither licence nor content was read.

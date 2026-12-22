@@ -31,6 +31,26 @@ export const readCachedImmutableFile = async (
   }
 }
 
+/** Keeps a file that will never change in the cache folder, under a bare file name. */
+export const keepImmutableFile = async ({
+  bytes,
+  cacheDir,
+  fileName
+}: {
+  bytes: Uint8Array
+  cacheDir: string
+  fileName: string
+}): Promise<Result<void, IngestError>> => {
+  const path = join(cacheDir, fileName)
+  try {
+    await mkdir(cacheDir, { recursive: true })
+    await writeFile(path, bytes)
+    return Result.success()
+  } catch (error) {
+    return cacheFailure(path, error)
+  }
+}
+
 /**
  * Downloads a file whose name changes whenever its content does, and keeps it
  * in the cache folder: it is never asked for again. `fileName` must be a bare
@@ -54,12 +74,8 @@ export const downloadImmutableFile = async ({
       url
     })
   }
-  const path = join(cacheDir, fileName)
-  try {
-    await mkdir(cacheDir, { recursive: true })
-    await writeFile(path, download.data.bytes)
-    return Result.success(download.data.bytes)
-  } catch (error) {
-    return cacheFailure(path, error)
-  }
+  const { bytes } = download.data
+  const kept = await keepImmutableFile({ bytes, cacheDir, fileName })
+  if (kept.status === 'failure') return kept
+  return Result.success(bytes)
 }

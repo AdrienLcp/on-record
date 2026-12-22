@@ -1,15 +1,9 @@
-import { decodeHTML } from 'entities'
+import { htmlToText } from '@/domain/html-to-text.ts'
 
 /** Long enough to say what the amendment is for; the official page holds the rest. */
 export const SUMMARY_MAX_LENGTH = 200
 
 const ELLIPSIS = '…'
-
-/** An amendment's HTML as one line of plain text. */
-export const htmlToText = (html: string): string =>
-  decodeHTML(html.replace(/<[^>]*>/g, ' '))
-    .replace(/\s+/g, ' ')
-    .trim()
 
 /**
  * The start of the author's summary, cut on a word boundary. `null` when the

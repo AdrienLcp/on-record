@@ -18,6 +18,7 @@
   "private": true,
   "scripts": {
     "build": "tsc --noEmit",
+    "freeze:european-parliament": "node --import tsx src/freeze-european-parliament.ts",
     "start": "node --import tsx src/index.ts",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest"
