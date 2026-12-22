@@ -337,6 +337,33 @@
         "wikipedia",
         "Zemmour"
       ]
+    },
+    {
+      "filename": [
+        "apps/web/scripts/first-round-polls.ts",
+        "apps/web/scripts/first-round-polls.test.ts",
+        "apps/web/scripts/race-polls.ts",
+        "docs/operations/revising-the-race.md"
+      ],
+      "language": "en,en-GB,fr",
+      "words": [
+        "abrd",
+        "Elabe",
+        "formatnum",
+        "formatversion",
+        "harris",
+        "Ifop",
+        "Odoxa",
+        "revid",
+        "revids",
+        "rowspan",
+        "rvprop",
+        "rvslots",
+        "Tondelier",
+        "wikipedia",
+        "wikitable",
+        "zéûô"
+      ]
     }
   ],
   "version": "0.2",

@@ -31,6 +31,7 @@
     "lighthouse": "pnpm --filter @on-record/web lighthouse",
     "lint": "biome check --write",
     "lint:ci": "biome ci",
+    "race:polls": "node apps/web/scripts/race-polls.ts",
     "refresh": "node scripts/operations/refresh.ts",
     "secrets:sync": "node scripts/operations/sync-secrets.ts",
     "ship": "node scripts/operations/ship.ts",

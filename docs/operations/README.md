@@ -10,6 +10,7 @@ errors met most often.
 | Refresh the data now           | `pnpm refresh`        | [deploying.md](deploying.md), _The nightly refresh_  |
 | Update the dependencies        | `pnpm deps:upgrade`   | [updating-dependencies.md](updating-dependencies.md) |
 | Create or recreate the hosting | `pnpm hosting:create` | [hosting.md](hosting.md)                             |
+| Revise the 2027 race           | `pnpm race:polls`     | [revising-the-race.md](revising-the-race.md)         |
 | Set or renew the secrets       | `pnpm secrets:sync`   | [secrets.md](secrets.md)                             |
 | A step broke                   | —                     | [troubleshooting.md](troubleshooting.md)             |
 
@@ -30,6 +31,7 @@ the state was refused (the message says which), `2` a bad option;
 | `pnpm secrets:sync`      | The CI's Cloudflare secrets, from Bitwarden; for a new repository or a renewed token                                                                 | GitHub repository secrets                    |
 | `pnpm deps:upgrade`      | Every dependency, pnpm and Biome's config to their latest; when updating them                                                                        | `package.json`, the lockfile                 |
 | `pnpm hosting:create`    | The Pages project, its domain and DNS record, whichever is missing; before the first deploy, or to check                                             | on Cloudflare, only what is missing          |
+| `pnpm race:polls`        | Each candidate's mean over the polls of the window and what the race file has to change; before revising the race, whenever the polls move           | nothing                                      |
 | `pnpm lighthouse`        | Every page at 100 in accessibility, best practices and SEO, after `pnpm build`; to reproduce a failed _Lighthouse_ step                              | `apps/web/lighthouse-reports/`               |
 
 ## Where things live
