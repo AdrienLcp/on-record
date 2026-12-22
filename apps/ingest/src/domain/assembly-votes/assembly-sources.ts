@@ -7,7 +7,11 @@ export const LEGISLATURE = 17
 /** How the open data writes the legislature in every file. */
 export const LEGISLATURE_CODE = String(LEGISLATURE)
 
-export const REPOSITORY_URL = `https://data.assemblee-nationale.fr/static/openData/repository/${LEGISLATURE}`
+/** Where the Assemblée keeps its open data, one folder per legislature. */
+export const OPEN_DATA_REPOSITORY_URL =
+  'https://data.assemblee-nationale.fr/static/openData/repository'
+
+export const REPOSITORY_URL = `${OPEN_DATA_REPOSITORY_URL}/${LEGISLATURE}`
 
 export const scrutinsSource: OpenDataSource = {
   id: 'assembly-scrutins',

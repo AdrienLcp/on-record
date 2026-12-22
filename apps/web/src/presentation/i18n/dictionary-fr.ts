@@ -861,6 +861,10 @@ export const FR_DICTIONARY = defineDictionary({
         'assembly-legislative-files':
           'Dossiers législatifs : le scrutin de chaque étape d’un texte',
         'assembly-scrutins': 'Scrutins publics de la législature',
+        'assembly-scrutins-15':
+          'Scrutins publics de la 15e législature (2017-2022)',
+        'assembly-scrutins-16':
+          'Scrutins publics de la 16e législature (2022-2024)',
         'constituency-contours':
           'Contours des circonscriptions législatives (data.gouv.fr)',
         'hatvp-declarations':

@@ -12,14 +12,16 @@ import type {
 import type { ScrutinDetail } from '@on-record/protocol/assembly/scrutin.ts'
 
 import type { ArchiveFile } from '@/domain/assembly-votes/archive-file.ts'
+import { LEGISLATURE_CODE } from '@/domain/assembly-votes/assembly-sources.ts'
 import { toDeputy } from '@/domain/assembly-votes/deputy.ts'
 import { toDeputyRecords } from '@/domain/assembly-votes/deputy-records.ts'
-import { toGroup } from '@/domain/assembly-votes/group.ts'
+import { readGroups } from '@/domain/assembly-votes/group.ts'
 import { groupAtDate } from '@/domain/assembly-votes/group-at-date.ts'
 import { toGroupRecords } from '@/domain/assembly-votes/group-records.ts'
 import { withLegislativeFiles } from '@/domain/assembly-votes/legislative-file-links.ts'
 import { resolvePlaceholderGroups } from '@/domain/assembly-votes/placeholder-group.ts'
 import {
+  ACTOR_FOLDER,
   isLegislatureDeputyFile,
   type RawDeputy,
   rawDeputyFileSchema
@@ -28,18 +30,12 @@ import {
   type RawLegislativeFile,
   rawLegislativeFileSchema
 } from '@/domain/assembly-votes/raw-legislative-file.ts'
-import {
-  isLegislatureGroupFile,
-  type RawGroup,
-  rawGroupFileSchema
-} from '@/domain/assembly-votes/raw-organ.ts'
+import { ORGAN_FOLDER } from '@/domain/assembly-votes/raw-organ.ts'
 import { rawScrutinFileSchema } from '@/domain/assembly-votes/raw-scrutin.ts'
 import { toScrutinDetail } from '@/domain/assembly-votes/scrutin-detail.ts'
 import type { IngestError } from '@/domain/ingest-errors.ts'
 import { checkRaw, parseJsonText, parseRawJson } from '@/domain/raw-parsing.ts'
 
-const ACTOR_FOLDER = '/acteur/'
-const ORGAN_FOLDER = '/organe/'
 /** The legislative files zip also holds every document of those files, unread here. */
 const LEGISLATIVE_FILE_FOLDER = '/dossierParlementaire/'
 
@@ -91,23 +87,6 @@ const readDeputies = (
     if (!deputiesById.has(id)) deputiesById.set(id, deputy.data.acteur)
   }
   return Result.success([...deputiesById.values()])
-}
-
-const readGroups = (
-  archives: AssemblyArchives
-): Result<RawGroup[], IngestError> => {
-  const groupsById = new Map<OrganId, RawGroup>()
-  for (const file of historyFirstFiles(archives, ORGAN_FOLDER)) {
-    const json = parseJsonText(file.text, file.path)
-    if (json.status === 'failure') return json
-    if (!isLegislatureGroupFile(json.data)) continue
-    const group = checkRaw(json.data, rawGroupFileSchema, file.path)
-    if (group.status === 'failure') return group
-    if (!groupsById.has(group.data.organe.uid)) {
-      groupsById.set(group.data.organe.uid, group.data.organe)
-    }
-  }
-  return Result.success([...groupsById.values()])
 }
 
 type ReadScrutins = {
@@ -251,8 +230,11 @@ export const toAssemblyDatasets = (
 ): Result<AssemblyDatasets, IngestError> => {
   const rawDeputies = readDeputies(archives)
   if (rawDeputies.status === 'failure') return rawDeputies
-  const rawGroups = readGroups(archives)
-  if (rawGroups.status === 'failure') return rawGroups
+  const groups = readGroups({
+    legislatureCode: LEGISLATURE_CODE,
+    organFiles: historyFirstFiles(archives, ORGAN_FOLDER)
+  })
+  if (groups.status === 'failure') return groups
   const rawScrutins = readScrutins(archives)
   if (rawScrutins.status === 'failure') return rawScrutins
   const legislativeFiles = readLegislativeFiles(archives)
@@ -267,15 +249,9 @@ export const toAssemblyDatasets = (
   const scrutins = resolveScrutinGroups(linkedScrutins, membershipsById)
   if (scrutins.status === 'failure') return scrutins
 
-  const groups = rawGroups.data
-    .map(toGroup)
-    .toSorted(
-      (left, right) =>
-        left.from.localeCompare(right.from) || left.id.localeCompare(right.id)
-    )
   const unknownGroupId = findUnknownGroup({
     deputies: deputies.data,
-    groups,
+    groups: groups.data,
     scrutins: scrutins.data
   })
   if (unknownGroupId !== null) {
@@ -289,7 +265,7 @@ export const toAssemblyDatasets = (
   if (deputyRecords.status === 'failure') return deputyRecords
 
   const groupRecords = toGroupRecords({
-    groupIds: groups.map((group) => group.id),
+    groupIds: groups.data.map((group) => group.id),
     scrutins: scrutins.data
   })
   if (groupRecords.status === 'failure') return groupRecords
@@ -302,7 +278,7 @@ export const toAssemblyDatasets = (
     deputies: deputies.data,
     deputyRecords: deputyRecords.data,
     groupRecords: groupRecords.data,
-    groups,
+    groups: groups.data,
     legislativeFileTitles: new Map(
       legislativeFiles.data.map((file) => [file.uid, file.titreDossier.titre])
     ),

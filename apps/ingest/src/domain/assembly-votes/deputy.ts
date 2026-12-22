@@ -4,6 +4,7 @@ import type {
   Deputy,
   GroupMembership
 } from '@on-record/protocol/assembly/deputy.ts'
+import type { Period } from '@on-record/protocol/period.ts'
 
 import { toGroupMemberships } from '@/domain/assembly-votes/group-at-date.ts'
 import { withoutWaitForGroups } from '@/domain/assembly-votes/group-formation-wait.ts'
@@ -33,6 +34,20 @@ const isGroupMandate = (mandate: RawMandate): mandate is GroupMandate =>
 const seatStart = (seat: SeatMandate): string =>
   seat.mandature.datePriseFonction ?? seat.dateDebut
 
+const seatsOf = (actor: RawDeputy): SeatMandate[] =>
+  actor.mandats.mandat
+    .filter(isSeat)
+    .toSorted((left, right) => seatStart(left).localeCompare(seatStart(right)))
+
+const toSeatPeriod = (seat: SeatMandate): Period => ({
+  from: seatStart(seat),
+  to: seat.dateFin
+})
+
+/** When a deputy sat during the legislature their file was read for, oldest first. */
+export const seatPeriodsOf = (actor: RawDeputy): Period[] =>
+  seatsOf(actor).map(toSeatPeriod)
+
 const toMembership = (mandate: GroupMandate): GroupMembership => ({
   from: mandate.dateDebut,
   groupId: mandate.organes.organeRef,
@@ -42,9 +57,7 @@ const toMembership = (mandate: GroupMandate): GroupMembership => ({
 /** A deputy's actor file → the published deputy; the constituency is the latest seat's. */
 export const toDeputy = (actor: RawDeputy): Result<Deputy, IngestError> => {
   const id = actor.uid['#text']
-  const seats = actor.mandats.mandat
-    .filter(isSeat)
-    .toSorted((left, right) => seatStart(left).localeCompare(seatStart(right)))
+  const seats = seatsOf(actor)
   const latestSeat = seats.at(-1)
   if (latestSeat === undefined) {
     return Result.failure({ code: 'missing_seat', deputyId: id })
@@ -67,10 +80,7 @@ export const toDeputy = (actor: RawDeputy): Result<Deputy, IngestError> => {
     hatvpUrl: actor.uri_hatvp,
     id,
     lastName: ident.nom,
-    mandates: seats.map((seat) => ({
-      from: seatStart(seat),
-      to: seat.dateFin
-    })),
+    mandates: seats.map(toSeatPeriod),
     profession: actor.profession.libelleCourant
   })
 }

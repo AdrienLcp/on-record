@@ -4,6 +4,10 @@ import {
   deputyAmendmentsSchema,
   legislativeFileTitlesSchema
 } from '@on-record/protocol/assembly/amendment.ts'
+import {
+  type ClosedLegislatureRecord,
+  closedLegislatureRecordSchema
+} from '@on-record/protocol/assembly/closed-legislature-record.ts'
 import { communeIndexSchema } from '@on-record/protocol/assembly/commune.ts'
 import { constituencyContoursSchema } from '@on-record/protocol/assembly/constituency-contour.ts'
 import { deputiesSchema } from '@on-record/protocol/assembly/deputy.ts'
@@ -53,6 +57,7 @@ const toScrutinBlocks = (
 export const toDatasetFiles = ({
   amendments,
   assembly,
+  closedLegislatureRecords,
   constituencies,
   hatvp,
   meta,
@@ -60,6 +65,7 @@ export const toDatasetFiles = ({
 }: {
   amendments: AmendmentDatasets
   assembly: AssemblyDatasets
+  closedLegislatureRecords: readonly ClosedLegislatureRecord[]
   constituencies: ConstituencyDatasets
   hatvp: HatvpDatasets
   meta: DatasetsMeta
@@ -132,6 +138,14 @@ export const toDatasetFiles = ({
         dataset: 'groupRecord',
         path: datasetPaths.groupRecord(record.groupId),
         schema: groupRecordSchema,
+        value: record
+      })
+    ),
+    ...closedLegislatureRecords.map((record) =>
+      encodeDataset({
+        dataset: 'closedLegislatureRecord',
+        path: datasetPaths.closedLegislatureRecord(record.deputyId),
+        schema: closedLegislatureRecordSchema,
         value: record
       })
     ),

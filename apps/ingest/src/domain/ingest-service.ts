@@ -2,6 +2,7 @@ import { join } from 'node:path'
 
 import { Result } from '@adrienlcp/result'
 
+import type { ClosedLegislatureRecord } from '@on-record/protocol/assembly/closed-legislature-record.ts'
 import type { DatasetsMeta, Source } from '@on-record/protocol/datasets.ts'
 
 import {
@@ -25,9 +26,20 @@ import {
   scrutinsSource
 } from '@/domain/assembly-votes/assembly-sources.ts'
 import {
+  type ClosedLegislatureBallots,
+  type ListedBallot,
+  readListedBallots,
+  toClosedLegislatureRecords
+} from '@/domain/assembly-votes/closed-legislature-records.ts'
+import {
+  type ClosedLegislature,
+  closedLegislatures
+} from '@/domain/assembly-votes/closed-legislatures.ts'
+import {
   measureDatasetFiles,
   toDatasetFiles
 } from '@/domain/assembly-votes/dataset-files.ts'
+import { presidentialCandidateDeputyIds } from '@/domain/assembly-votes/presidential-candidate-deputies.ts'
 import {
   type ConstituencyArchives,
   type ConstituencyReport,
@@ -152,14 +164,39 @@ export type IngestOutcome =
       unreachableSources: UnreachableSources
     }
 
-/** Every source of the datasets, in the order the sources page lists them. */
-const ingestSources: readonly OpenDataSource[] = [
-  ...assemblySources,
-  amendmentsSource,
-  ...senateSources,
-  hatvpListSource,
-  ...constituencySources
-]
+/**
+ * A closed legislature's zip is cached in a folder of its own: the cache
+ * names a file after the last segment of its URL, and the 16th's is
+ * `Scrutins.json.zip` like the 17th's.
+ */
+const closedLegislatureCacheDir = (
+  cacheDir: string,
+  legislature: ClosedLegislature
+): string => join(cacheDir, `legislature-${legislature.number}`)
+
+type CachedSource = { source: OpenDataSource; sourceCacheDir: string }
+
+/**
+ * Every source of the datasets with the folder its copy is cached in, in the
+ * order the sources page lists them.
+ */
+const cachedSourcesIn = (cacheDir: string): CachedSource[] => {
+  const inCacheDir = (source: OpenDataSource): CachedSource => ({
+    source,
+    sourceCacheDir: cacheDir
+  })
+  return [
+    ...assemblySources.map(inCacheDir),
+    inCacheDir(amendmentsSource),
+    ...closedLegislatures.map((legislature) => ({
+      source: legislature.source,
+      sourceCacheDir: closedLegislatureCacheDir(cacheDir, legislature)
+    })),
+    ...senateSources.map(inCacheDir),
+    inCacheDir(hatvpListSource),
+    ...constituencySources.map(inCacheDir)
+  ]
+}
 
 /**
  * Whether a server with no validators sent the bytes already cached: insee.fr
@@ -315,6 +352,41 @@ const readAmendments = async (
   )
 }
 
+/**
+ * The presidential candidates' own votes in the closed legislatures. Each
+ * zip is read one file at a time and only their lines are kept: the two hold
+ * more than a million ballots.
+ */
+const readClosedLegislatureRecords = async (
+  cacheDir: string,
+  deputiesHistory: readonly ArchiveFile[]
+): Promise<Result<ClosedLegislatureRecord[], IngestError>> => {
+  const deputyIds = new Set(presidentialCandidateDeputyIds)
+  const legislatures: ClosedLegislatureBallots[] = []
+  for (const legislature of closedLegislatures) {
+    const { url } = legislature.source
+    const zip = await readCachedArchive(
+      closedLegislatureCacheDir(cacheDir, legislature),
+      url
+    )
+    if (zip.status === 'failure') return zip
+    const ballots: ListedBallot[] = []
+    const visited = visitJsonFiles(url, zip.data, (file) => {
+      const listed = readListedBallots({ deputyIds, file, legislature })
+      if (listed.status === 'failure') return listed
+      ballots.push(...listed.data)
+      return Result.success()
+    })
+    if (visited.status === 'failure') return visited
+    legislatures.push({ ballots, legislature })
+  }
+  return toClosedLegislatureRecords({
+    deputyIds: presidentialCandidateDeputyIds,
+    history: deputiesHistory,
+    legislatures
+  })
+}
+
 /** The `.sql` dump a Senate zip holds. */
 const readDump = async (
   cacheDir: string,
@@ -452,8 +524,8 @@ export const ingest = async ({
 }): Promise<Result<IngestOutcome, IngestError>> => {
   const startedAt = now()
   const checks: SourceCheck[] = []
-  for (const source of ingestSources) {
-    const check = await refreshSource(cacheDir, source)
+  for (const { source, sourceCacheDir } of cachedSourcesIn(cacheDir)) {
+    const check = await refreshSource(sourceCacheDir, source)
     if (check.status === 'failure') return check
     if (check.data.rejectedDownload !== null) {
       reportRejectedDownload(check.data.rejectedDownload)
@@ -490,6 +562,13 @@ export const ingest = async ({
     scrutins: scrutins.data
   })
   if (assembly.status === 'failure') return assembly
+  const closedLegislatureRecords = await readClosedLegislatureRecords(
+    cacheDir,
+    deputiesHistory.data
+  )
+  if (closedLegislatureRecords.status === 'failure') {
+    return closedLegislatureRecords
+  }
   const amendments = await readAmendments(cacheDir, assembly.data)
   if (amendments.status === 'failure') return amendments
   const senate = await readSenate(cacheDir)
@@ -514,6 +593,7 @@ export const ingest = async ({
   const files = toDatasetFiles({
     amendments: amendments.data,
     assembly: assembly.data,
+    closedLegislatureRecords: closedLegislatureRecords.data,
     constituencies: constituencies.data,
     hatvp: hatvp.data,
     meta,

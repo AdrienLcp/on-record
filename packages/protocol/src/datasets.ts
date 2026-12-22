@@ -8,6 +8,8 @@ export const DATASETS_BASE_PATH = '/data'
 
 /** Each dataset's path below `DATASETS_BASE_PATH`: ingest writes them, web reads them. */
 export const datasetPaths = {
+  closedLegislatureRecord: (deputyId: DeputyId): string =>
+    `assembly/closed-legislatures/${deputyId}.json`,
   communes: 'assembly/communes.json',
   constituencyContours: (department: DepartmentCode): string =>
     `assembly/constituency-contours/${department}.json`,

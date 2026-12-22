@@ -465,8 +465,10 @@ no cached copy, the refusal fails the run.
 
 ## Assemblée nationale — 15th and 16th legislatures
 
-Verified on 2026-12-22 by downloading both dumps. Read for the candidates'
-own votes before July 2024 (step 14); nothing here is ingested yet.
+Verified on 2026-12-22 by downloading both dumps, and ingested since that day
+for the presidential candidates' own votes before July 2024 (step 14):
+`assembly/closed-legislatures/<deputy id>.json`, 8 files, 2.3 MB, the largest
+434 KB.
 
 Licence Ouverte / Open Licence, as for the 17th: both archive pages carry it
 (`https://data.assemblee-nationale.fr/archives-16e/votes`,
@@ -479,7 +481,8 @@ Licence Ouverte / Open Licence, as for the 17th: both archive pages carry it
 
 - One JSON per scrutin, `json/VTANR5L<legislature>V<n>.json`, as in the 17th.
   Both zips send `ETag` and `Last-Modified` and have not changed since the
-  legislature closed: download once (`infrastructure/immutable-file-cache.ts`).
+  legislature closed: they are sources like the others, asked for each night
+  with their validators and answered 304.
 - Types: 4,034 `SPO`, 37 `SPS`, 34 `MOC` in the 16th; 4,288 `SPO`, 124 `SPS`,
   5 `MOC` in the 15th.
 - **A person keeps one identifier.** Marine Le Pen is `PA720614` in the three
@@ -507,11 +510,16 @@ Licence Ouverte / Open Licence, as for the 17th: both archive pages carry it
 
 ### Traps
 
-- **The 17th legislature's schema reads none of these files**
-  (`raw-scrutin.ts`, 0 accepted of 8,523). Three differences: `objet` has no
-  `dossierLegislatif` (a vote names no legislative file, only `titre` and
-  `objet.libelle`); a non-voter has no `parDelegation` key; `miseAuPoint` is
-  `null` when nobody declared anything (3,170 and 3,186 scrutins).
+- **Three differences from the 17th legislature's files**, which
+  `raw-scrutin.ts` reads since 2026-12-22 (before, it accepted 0 of 8,523):
+  `objet` has no `dossierLegislatif` (a vote names no legislative file, only
+  `titre` and `objet.libelle`); a non-voter has no `parDelegation` key;
+  `miseAuPoint` is `null` when nobody declared anything (3,170 and 3,186
+  scrutins).
+- **The 16th's zip is named like the 17th's**, `Scrutins.json.zip`, and the
+  download cache names a file after the last segment of its URL. Cached in
+  the same folder, the 16th's source read the 17th's validators and zip: each
+  closed legislature has its folder, `.cache/open-data/legislature-<n>/`.
 - The traps of the 17th hold: every value a string, an empty list `null`, a
   list of one voter a bare object (14,982 and 18,791 times), mises au point
   padded in arrays. No `PO0` group.
@@ -529,11 +537,31 @@ Licence Ouverte / Open Licence, as for the 17th: both archive pages carry it
   (2024-03-04, abortion in the Constitution, type `SSG`) has number 1 like
   `VTANR5L16V1`, lists senators under Senate groups, and names its lists
   `pour`, `contre`, `abstention`, `nonVotant`. No official page was found for
-  it under `/dyn/16/scrutins/`.
+  it under `/dyn/16/scrutins/`. It is not read (step 14, decision 8).
 - Scrutins 3781 and 3782 of the 15th are in neither the zip nor the site
   (`/dyn/15/scrutins/3781` answers 404).
 - The 15th's last scrutin is of 2022-02-24: the session stopped for the
   presidential election, the legislature ended on 2022-06-21.
+
+### What ingestion found
+
+Ballots of the people listed in `presidential-candidate-deputies.ts`, measured
+on 2026-12-22. None falls outside the person's seat periods, which AMO30
+gives; the 30 ballots by group presidents are all solemn and none is by
+delegation.
+
+| Person                | Id         | 15th: ballots, delegated, by group presidents | 16th: ballots, delegated |
+| --------------------- | ---------- | --------------------------------------------- | ------------------------ |
+| Gabriel Attal         | `PA722190` | 268, 3, 0 (seat left on 2018-11-16)           | 1, 0 (one month)         |
+| Delphine Batho        | `PA335999` | 491, 76, 24                                   | 532, 11                  |
+| Olivier Becht         | `PA642935` | 553, 74, 30                                   | 25, 2 (two seat periods) |
+| Nicolas Dupont-Aignan | `PA1206`   | 328, 39, 27                                   | 185, 9                   |
+| Jean Lassalle         | `PA1838`   | 415, 34, 29                                   | did not sit              |
+| Marine Le Pen         | `PA720614` | 411, 44, 30                                   | 558, 23                  |
+| Jean-Luc Mélenchon    | `PA2150`   | 1,016, 366, 30                                | did not sit              |
+| Fabien Roussel        | `PA720692` | 651, 259, 29                                  | 237, 21                  |
+
+The 16th legislature's seats end on 2024-06-09, the day of the dissolution.
 
 ### Seen, not examined
 

@@ -19,7 +19,8 @@ const recordedVoterSchema = z.object({
     .min(1)
     .nullish()
     .transform((cause) => cause ?? null),
-  parDelegation: booleanString
+  /** Before the 17th legislature a non-voter carries no such key. */
+  parDelegation: booleanString.default(false)
 })
 
 /** A nominal list: `null` when empty, a bare object when it holds one voter. */
@@ -61,29 +62,38 @@ const rawGroupVoteSchema = z.object({
   })
 })
 
-/** `json/VTANR5L17V<n>.json` of the Scrutins zip, its traps normalised. */
+/**
+ * `json/VTANR5L<legislature>V<n>.json` of a Scrutins zip, from the 15th
+ * legislature on, its traps normalised.
+ */
 export const rawScrutinFileSchema = z.object({
   scrutin: z.object({
     dateScrutin: z.iso.date(),
     demandeur: z.object({ texte: nilable(z.string().min(1)) }),
-    miseAuPoint: z.object({
-      abstentions: declaredBucketSchema,
-      contres: declaredBucketSchema,
-      /** Votes a deputy says the voting system failed to record as cast. */
-      dysfonctionnement: z.object({
+    /** `null` before the 17th legislature when no deputy declared anything. */
+    miseAuPoint: nilable(
+      z.object({
         abstentions: declaredBucketSchema,
-        contre: declaredBucketSchema,
+        contres: declaredBucketSchema,
+        /** Votes a deputy says the voting system failed to record as cast. */
+        dysfonctionnement: z.object({
+          abstentions: declaredBucketSchema,
+          contre: declaredBucketSchema,
+          nonVotants: declaredBucketSchema,
+          nonVotantsVolontaires: declaredBucketSchema,
+          pour: declaredBucketSchema
+        }),
         nonVotants: declaredBucketSchema,
         nonVotantsVolontaires: declaredBucketSchema,
-        pour: declaredBucketSchema
-      }),
-      nonVotants: declaredBucketSchema,
-      nonVotantsVolontaires: declaredBucketSchema,
-      pours: declaredBucketSchema
-    }),
+        pours: declaredBucketSchema
+      })
+    ),
     numero: integerString,
     objet: z.object({
-      dossierLegislatif: nilable(z.object({ dossierRef: z.string().min(1) }))
+      /** Absent before the 17th legislature, where a vote names no legislative file. */
+      dossierLegislatif: nilable(
+        z.object({ dossierRef: z.string().min(1) })
+      ).optional()
     }),
     /** The sitting it was held in (`RUANR5L17S…`), which amendments cite too. */
     seanceRef: nilable(z.string().min(1)),

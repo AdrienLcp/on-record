@@ -86,6 +86,7 @@ const toGroupVote = (group: RawGroupVote): GroupVote => {
 }
 
 const toCorrections = (declared: RawScrutin['miseAuPoint']): Correction[] => {
+  if (declared === null) return []
   const malfunction = declared.dysfonctionnement
   const declaredLists = [
     { intended: 'for', voters: declared.pours },

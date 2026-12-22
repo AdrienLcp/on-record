@@ -12,6 +12,7 @@ const validatorsSchema = z.object({
   lastModified: z.string().nullable()
 })
 
+/** Two sources whose URLs end with the same file name need a cache folder each. */
 const archivePath = (cacheDir: string, url: string): string =>
   join(cacheDir, basename(new URL(url).pathname))
 

@@ -1,8 +1,10 @@
 # 14 — Presidential candidates
 
 **State: researched and decided on 22 December 2026; the race list is
-revised and the sources are verified, the candidates' own records are not
-built.** _Build plan_ below says which session comes next.
+revised, the sources are verified and the candidates' votes in the
+Assemblée's 15th and 16th legislatures are a dataset. Their European
+Parliament records and their pages are not built.** _Build plan_ below says
+which session comes next.
 
 **Reading this step.** This file is enough to decide. The three notes beside
 it hold the sources behind each line and are opened only for the part being
@@ -94,7 +96,7 @@ Nineteen more declared candidates never sat (`candidates.md`, section 2).
 | ------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------- |
 | Assemblée, 17th legislature          | Le Pen, Attal, Batho, Becht                                                  | ingested                          |
 | Senate since October 2023            | Retailleau                                                                   | ingested                          |
-| Assemblée, 15th and 16th (2017–2024) | Mélenchon, Roussel, Dupont-Aignan; earlier years of Le Pen, Attal and others | not ingested, verified            |
+| Assemblée, 15th and 16th (2017–2024) | Mélenchon, Roussel, Dupont-Aignan; earlier years of Le Pen, Attal and others | ingested as a dataset, no page    |
 | European Parliament roll calls       | Glucksmann (his only record); earlier years of Le Pen, Mélenchon; Philippot  | not ingested, verified from 2009  |
 | Assemblée, 14th (2012–2017)          | Philippe, Bertrand; earlier years of Dupont-Aignan, Batho, Lassalle          | not ingested, dump seen           |
 | Senate before October 2023           | Retailleau 2004–2023, Mélenchon                                              | not ingested, source not verified |
@@ -139,6 +141,18 @@ reopened.
    is named. Reading the PDFs can be a step of its own once a parser checks
    itself against the totals each vote prints (`docs/data-sources.md`, _The
    6th term_).
+8. **The Congress vote of 4 March 2024** (abortion in the Constitution): not
+   read, and the page says so. Its file has a shape of its own, the number 1
+   like the 16th legislature's first scrutin, and no page on the Assemblée's
+   site, when every other line of a record links to its official page. Taken
+   while building session 2.
+9. **No participation figure for a closed legislature.** The dataset holds
+   the scrutins where the person has a ballot, not the ones they missed, so
+   the page counts recorded votes and says how many were delegated or cast
+   by group presidents. A third of the ballots of October 2020 to June 2021
+   are delegated and the spring 2020 votes prove no presence: a ratio would
+   read as attendance. Taken while building session 2; reopening it means
+   ingestion also counts the scrutins held while the person sat.
 
 ## Build plan
 
@@ -147,7 +161,7 @@ One session per line, in this order: each needs the one before.
 | #   | Session                     | Produces                                                                                             | State             |
 | --- | --------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
 | 1   | Sources                     | A section of `docs/data-sources.md` per source of decision 3; no code                                | done, 22 December |
-| 2   | Earlier Assemblée records   | The candidates' own votes in the 15th and 16th legislatures, as a dataset, with its protocol type    | to do             |
+| 2   | Earlier Assemblée records   | The candidates' own votes in the 15th and 16th legislatures, as a dataset, with its protocol type    | done, 22 December |
 | 3   | European Parliament records | The same record for a member of the European Parliament                                              | to do             |
 | 4   | Candidate pages             | `/candidats` and `/candidats/<name>`, their skeletons, prerender, sitemap, links from the disclosure | to do             |
 | 5   | Official list               | The Conseil constitutionnel's list in place of the race's rule, when it is published (by 26 March)   | to do             |
@@ -160,41 +174,51 @@ One session per line, in this order: each needs the one before.
   hundred to a thousand lines.
 - Sessions 2 and 3 keep only the votes of the people who are or were
   candidates, read from whole dumps that never change: the nightly run must
-  not download them again.
+  not download them again. The Assemblée's two zips are asked for with their
+  `ETag` each night and answer 304.
 
-### Session 2 — what to build, from which files
+### Session 2 — what was built, and what session 4 reads
 
-Everything measured is in `docs/data-sources.md`, _Assemblée nationale — 15th
-and 16th legislatures_: read it first.
-
-- **Files**: `16/loi/scrutins/Scrutins.json.zip` (10.1 MB) and
-  `15/loi/scrutins/Scrutins_XV.json.zip` (9.2 MB), frozen since 2024 and
-  2022, downloaded once through `immutable-file-cache.ts` (`refresh.yml`
-  keeps `.cache` between runs). Names, groups and mandates come from the
-  AMO30 the run already reads: nothing else to download.
-- **A schema for these two legislatures**: the 17th's refuses every file, for
-  three differences the section lists. The Congress vote
-  (`VTCGR5L16V1.json`) is read apart or left out; if left out, the page says
-  so.
-- **The record**: per person and legislature, a `RecordedBallot`
-  (`packages/protocol/src/assembly/deputy-record.ts`) for each scrutin where
-  they have a ballot, carrying what the scrutin index gives the 17th and no
-  index gives here: date, title, type, outcome. The list of people is data,
-  one identifier a line:
-  `PA720614` Le Pen and `PA2150` Mélenchon for the race; Roussel `PA720692`,
-  Dupont-Aignan `PA1206`, Attal `PA722190`, Batho `PA335999`, Becht
-  `PA642935` and Lassalle `PA1838` sat too.
-- **Two things the page must say, so the dataset must carry them**: a ballot
-  cast by delegation (a third of Mélenchon's), and the 30 solemn votes of
-  spring 2020 where each group's president voted for every member, which
-  count as no one's presence.
-- Each vote links to `/dyn/<legislature>/scrutins/<number>`, which
-  `official-urls.ts` already builds. A vote names no legislative file here.
+- **The dataset**: `assembly/closed-legislatures/<deputy id>.json`, one file
+  a person (`ClosedLegislatureRecord` in
+  `packages/protocol/src/assembly/closed-legislature-record.ts`, path in
+  `datasetPaths.closedLegislatureRecord`). For each legislature the person
+  sat in, oldest first: their seat periods, the groups their ballots are
+  listed under (name, short name, colour) and their ballots, newest first.
+  A ballot is a `RecordedBallot` with the scrutin's date, title, kind and
+  outcome, the group it is listed under, and `isVoteByGroupPresidents`.
+- **Measured**: 8 files, 2.3 MB. Le Pen 411 ballots in the 15th and 558 in
+  the 16th; Mélenchon 1,016 in the 15th, 366 of them by delegation and 30
+  marked as votes by group presidents. No ballot falls outside a seat
+  period. The other six are in `docs/data-sources.md`.
+- **The list of people** is
+  `apps/ingest/src/domain/assembly-votes/presidential-candidate-deputies.ts`,
+  one identifier a line; a listed person who sat in neither legislature
+  fails the run. The candidate list session 4 writes for the web is the
+  second reader of these identifiers: move the list to `packages/protocol`
+  then, so a page cannot ask for a record ingestion did not write.
+- **What the page says from this dataset**: how many ballots were cast by
+  delegation; that the 30 solemn votes of spring 2020 were cast by each
+  group's president and prove no presence; that only recorded votes are
+  listed (decision 9); that the Congress vote is not there (decision 8);
+  that the 15th's last scrutin is of 24 February 2022 and the 16th ended
+  with the dissolution of 9 June 2024.
+- A vote links to `/dyn/<legislature>/scrutins/<number>`, which
+  `apps/web/src/features/sources/official-urls.ts` builds; it names no
+  legislative file. Both zips are cited on the method page
+  (`assembly-scrutins-15`, `assembly-scrutins-16`).
 
 ### Session 3 — what to build, from which files
 
 Everything measured is in `docs/data-sources.md`, _European Parliament —
 roll-call votes_: read it first.
+
+- **From session 2**: the record to mirror is `ClosedLegislatureRecord`, a
+  `RecordedBallot` carrying the vote's own facts; a zip too large for memory
+  is read one file at a time (`visitJsonFiles`, as
+  `readClosedLegislatureRecords` does in `ingest-service.ts`); and the
+  download cache names a file after the last segment of its URL, so two
+  files of the same name need a folder each.
 
 - **One publisher, the Parliament itself**, so the citation is the only
   duty. HowTheyVote.eu and Parltrack would put the dataset under the Open
@@ -219,6 +243,7 @@ roll-call votes_: read it first.
 
 ## Not done
 
+- The Congress vote of 4 March 2024 is not read (decision 8).
 - The rule behind the delegations of October 2020 to June 2021 in the
   Assemblée was not looked up (`docs/data-sources.md`).
 - The convocation decree: check it when it is published, it fixes the dates.

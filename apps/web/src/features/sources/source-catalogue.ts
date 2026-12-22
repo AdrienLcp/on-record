@@ -22,6 +22,8 @@ const SOURCE_LICENCES = {
   'assembly-deputies-history': LICENCE_OUVERTE,
   'assembly-legislative-files': LICENCE_OUVERTE,
   'assembly-scrutins': LICENCE_OUVERTE,
+  'assembly-scrutins-15': LICENCE_OUVERTE,
+  'assembly-scrutins-16': LICENCE_OUVERTE,
   'constituency-contours': LICENCE_OUVERTE,
   'hatvp-declarations': LICENCE_OUVERTE,
   'insee-commune-moves': LICENCE_OUVERTE,
