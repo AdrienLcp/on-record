@@ -132,6 +132,13 @@ reopened.
 6. **The date to be online by**: the race's candidates by 31 January 2027,
    before sponsorships open; the official list replaces the rule within two
    days of its publication.
+7. **The European Parliament before July 2009**: not read; the record starts
+   in July 2009 and the page says so. Marine Le Pen's 2004–2009 term is
+   published as PDF only, and a trial reading got 2 of her 463 positions
+   wrong: a wrong vote on a candidate costs the reader more than a gap that
+   is named. Reading the PDFs can be a step of its own once a parser checks
+   itself against the totals each vote prints (`docs/data-sources.md`, _The
+   6th term_).
 
 ## Build plan
 
@@ -199,9 +206,8 @@ roll-call votes_: read it first.
   sitting day under `/RegData/`, about 850 MB in 416 files, read once. The
   members are found by an internal number the section gives, checked for
   these three only.
-- **Before July 2009** (Le Pen's first term): PDF only, and not decided
-  (_Not done_). Session 3 builds from 2009, and the record says where it
-  starts.
+- **Before July 2009** (Le Pen's first term): PDF only, not read (decision
+  7). The record says it starts in July 2009.
 - **What the page must say, so the dataset must carry it**: only part of the
   Parliament's votes are roll calls, so a text with no line is not an
   absence; a correction never changes the result.
@@ -213,10 +219,6 @@ roll-call votes_: read it first.
 
 ## Not done
 
-- **Marine Le Pen's votes of 2004–2009 in the European Parliament**: read
-  the PDFs, take Parltrack under its licence, or start in 2009 and say so
-  (`docs/data-sources.md`, _The 6th term_). Adrien's to choose; the third is
-  what session 3 does until he does.
 - The rule behind the delegations of October 2020 to June 2021 in the
   Assemblée was not looked up (`docs/data-sources.md`).
 - The convocation decree: check it when it is published, it fixes the dates.

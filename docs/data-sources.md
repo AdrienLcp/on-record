@@ -653,9 +653,10 @@ the 6th the 18 PDFs Parltrack lacks added to Parltrack's count.
 - The roll calls of 2026-12-17 were out the same evening, their French file
   the next afternoon.
 
-### The 6th term (2004–2009) is not settled
+### The 6th term (2004–2009) is not read
 
-Marine Le Pen's first term exists as PDF only. Three ways, none taken:
+Marine Le Pen's first term exists as PDF only. Of three ways, the third is
+taken (step 14, decision 7):
 
 1. Read the PDFs. A trial over 12 days and 463 votes found every vote and
    461 of her positions; the pages have three layouts and names only. Each
