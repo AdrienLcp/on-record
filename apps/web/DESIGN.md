@@ -52,8 +52,9 @@ from 900px.
   pressed, or none for every group; a pressed chip borrows the open divider
   tab (accent wash, 3px accent top edge). Each chip carries its group's colour
   tab, and the group's acronym when it does not say the party (SOC). The
-  disclosure of who chose the list sits under it, never sticky; on the scrutin
-  page the chips stay sticky from 900px only.
+  disclosure of who chose the list sits under it, never sticky: its sentence,
+  then one line per candidate of the race, the name a link when the candidate
+  has a page. On the scrutin page the chips stay sticky from 900px only.
 - **Fields** (`field.sass`): labelled search box, select and combo box
   (suggestions as one types: communes, addresses) share one sheet; a
   suggestion can carry a detail line in data numerals under its name.

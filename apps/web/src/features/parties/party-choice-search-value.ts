@@ -4,6 +4,7 @@ import { PARTY_CHOICES, type PartyChoice } from './party-selection'
 const URL_TOKEN_OF_CHOICE = {
   horizons: 'horizons',
   lfi: 'lfi',
+  nouvelleEnergie: 'nouvelle-energie',
   others: 'autres',
   placePublique: 'place-publique',
   renaissance: 'renaissance',

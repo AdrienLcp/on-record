@@ -1,7 +1,8 @@
 # 14 — Presidential candidates
 
-**State: researched on 22 December 2026, nothing built.** The scope is
-Adrien's to choose (_Decisions_ below); the build plan is written once he has.
+**State: researched on 22 December 2026; the race list is revised, the
+candidates' own records are not built.** Their scope is Adrien's to choose
+(_Decisions_ below); the build plan is written once he has.
 
 **Reading this step.** This file is enough to decide. The three notes beside
 it hold the sources behind each line and are opened only for the part being
@@ -32,28 +33,26 @@ their party's group.
   that would make them confidential (Assemblée n° 3114) is tabled, not
   examined.
 
-## The race has moved, and its model no longer holds it
+## The race is a list of candidates
 
-`presidential-race.ts` still shows the list of 22 October. The same rule
-(10 % or more in the mean of the window's polls) applied to the polls since
-then:
+Decided and shipped on 22 December 2026: `presidential-race.ts` lists the
+candidates at 10 % or more in the mean of the polls ended in the 30 days
+before the update, and the disclosure names each of them.
 
-| Window                        | Polls | RN   | LFI  | Nouvelle Énergie | PS / Place publique | Horizons |
-| ----------------------------- | ----- | ---- | ---- | ---------------- | ------------------- | -------- |
-| The list online (12–22 Oct)   | 8     | 35.0 | 16.1 | 6.3              | 13.8                | 13.9     |
-| Fieldwork since 22 November   | 14    | 32.8 | 18.3 | 16.4             | 11.9                | 9.0      |
-| Fieldwork wholly in December  | 9     | 32.8 | 18.5 | 18.0             | 12.3                | 8.8      |
-| Since 13 December (Tondelier) | 3     | 32.2 | 19.4 | 18.4             | 11.9                | 8.1      |
+| Candidate          | Party            | Mean of the 14 polls | Read through                      |
+| ------------------ | ---------------- | -------------------- | --------------------------------- |
+| Marine Le Pen      | RN               | 32.8                 | the RN group, and her deputy page |
+| Jean-Luc Mélenchon | LFI              | 18.3                 | the LFI-NFP group                 |
+| David Lisnard      | Nouvelle Énergie | 16.4                 | nothing: no group, no seat        |
+| Raphaël Glucksmann | Place publique   | 11.9                 | the SOC group                     |
 
-- **Nouvelle Énergie (David Lisnard) enters** in every window, and
-  **Horizons leaves** in every window that starts after mid-November.
-  Renaissance and LR are at 3 to 4 %.
-- **The model cannot take Nouvelle Énergie.** A race party speaks through the
-  group its deputies vote in (`RaceParty.groupId`). Nouvelle Énergie has no
-  group, and Lisnard never sat in a parliament. The Droite Républicaine group
-  is LR's, and LR has its own candidate.
-- So the file is **not revised**: dropping Horizons without adding the
-  candidate polled at 18 % would make the disclosure false. Decision 1.
+- Horizons (9.0) left the list; Renaissance and LR are at 4 %.
+- The comparison, the filter and the guided path still read **parties
+  through groups**: a group's votes are not a person's, so no column bears a
+  candidate's name. Nouvelle Énergie has no column, and the disclosure says
+  why.
+- A revision changes `CANDIDATES`, `polls` and `updatedOn`; `polls.md`,
+  section 3, holds the three conventions of the computation.
 
 ## Who has a record, and where
 
@@ -101,13 +100,8 @@ Nineteen more declared candidates never sat (`candidates.md`, section 2).
 
 ## Decisions
 
-1. **How the race is chosen and drawn.** The rule now names a party with no
-   group. Either the race becomes a list of candidates, each with their own
-   record and their party's group where one exists, and a plain statement
-   where neither does; or it stays parties-through-groups and Nouvelle
-   Énergie is named in the disclosure with nothing to compare; or the list
-   waits for the official one. A fixed window (the polls of the last 30 days)
-   would stop the window from being a choice at each revision.
+1. **How the race is chosen and drawn**: taken, a list of candidates on a
+   fixed window of 30 days (above).
 2. **Who counts as a candidate before the official list** (principle 7): the
    race's threshold (4 people today), everyone the polls test (15), everyone
    declared (39), or the official list only (by 26 March).

@@ -901,14 +901,18 @@ export const FR_DICTIONARY = defineDictionary({
     withdrawn: 'Retiré'
   },
   party: {
+    candidate: '<person>{name}</person>, {party}',
+    candidateWithoutVotes:
+      '<person>{name}</person>, {party} : ni groupe ni siège à l’Assemblée, donc aucun vote à comparer',
     disclosure: defineTranslation(
-      '<strong>Partis en lice</strong> : {threshold:number} % ou plus dans la moyenne de <polls>{count:number} sondages</polls> réalisés du {from:date} au {to:date}, depuis la primaire socialiste du 11 octobre. Liste choisie par on-record, mise à jour le {updatedOn:date} et revue quand les sondages bougent. Un parti se lit ici par le groupe où siègent ses députés : Place publique, sans groupe, par le groupe socialiste (SOC). Les groupes alliés (UDR, Dem) ne sont pas fondus dans un parti.',
+      '<strong>Candidats en lice</strong> : {threshold:number} % ou plus dans la moyenne des <polls>{count:number} sondages</polls> réalisés du {from:date} au {to:date}, les {days:number} jours avant la mise à jour du {updatedOn:date}. Liste choisie par on-record et revue quand les sondages bougent. Un candidat se lit ici par le groupe où siègent les députés de son parti : Place publique, sans groupe, par le groupe socialiste (SOC). Les groupes alliés (UDR, Dem) ne sont pas fondus dans un parti.',
       { date: { from: ON_DAY, to: ON_DAY, updatedOn: ON_DAY } }
     ),
     filterLabel: 'Filtrer par parti',
     names: {
       horizons: 'Horizons',
       lfi: 'La France insoumise',
+      nouvelleEnergie: 'Nouvelle Énergie',
       placePublique: 'Place publique',
       renaissance: 'Renaissance',
       rn: 'Rassemblement national'

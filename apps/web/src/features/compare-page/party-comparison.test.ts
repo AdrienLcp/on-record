@@ -170,7 +170,6 @@ describe('compared parties and kind', () => {
     expect(comparedPartiesOf([]).map((party) => party.id)).toEqual([
       'rn',
       'lfi',
-      'horizons',
       'placePublique'
     ])
   })
@@ -201,7 +200,7 @@ describe('agreement in the URL', () => {
 })
 
 describe('campsOn', () => {
-  const parties = comparedPartiesOf(['rn', 'lfi', 'horizons']).map(
+  const parties = comparedPartiesOf(['rn', 'lfi', 'placePublique']).map(
     (party): ComparedParty => ({ group: undefined, party })
   )
   const partyIdsOf = (list: readonly { party: { id: string } }[]) =>
@@ -229,7 +228,9 @@ describe('campsOn', () => {
       ['abstention', []],
       ['against', ['lfi']]
     ])
-    expect(partyIdsOf(aside.map((each) => each.party))).toEqual(['horizons'])
+    expect(partyIdsOf(aside.map((each) => each.party))).toEqual([
+      'placePublique'
+    ])
     expect(aside.map((each) => each.stance)).toEqual(['notListed'])
   })
 })
