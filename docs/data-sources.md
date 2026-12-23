@@ -710,6 +710,14 @@ Parltrack's count.
   results and the list of 2026 came back with other bytes and the same
   content; a comparison of bytes would rebuild and deploy the site every
   night.
+- **One answer is also written in more than one shape.** A member's file
+  asked for the next morning had a list of one as the value alone
+  (`hasEmail`) and an empty list left out or written (`contactPoint`, in
+  44 of 46 memberships), nothing else being different: two of the four
+  files, and the site deployed for it. The comparison takes these shapes as
+  one. The readers do not: every list they take came as a list in the 680
+  files of sittings read, and one that came as a value alone would be
+  refused, its cached copy kept.
 - **The list of a year's sittings does not write its dates one way**: plain
   `activity_date` from 2020, an object under `eli-dl:activity_date` in the
   list of 2019. A reader that wants the first reads 2019 as a year without a
@@ -748,7 +756,8 @@ Parltrack's count.
   less, and otherwise on the days its age is a multiple of 28. About thirty
   requests a night, two seconds apart, and the whole term every four weeks.
   The API sends the whole file each time; its content tells whether it
-  changed, each list taken as a set (`linked-data-content.ts`).
+  changed, each list taken as a set, a list of one as its item and an empty
+  list as no key (`linked-data-content.ts`).
 - **The Parliament not answering never fails a run**: the cached copies
   stand in and the rest is not asked for that night. A new file that does
   not read is reported and left out. Only the first run, with no copy of

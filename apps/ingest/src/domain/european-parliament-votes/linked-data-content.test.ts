@@ -34,6 +34,35 @@ describe('isSameLinkedData', () => {
     ).toBe(false)
   })
 
+  it('[european-parliament] takes a list of one written as its item, and an empty list left out, as the same', () => {
+    const member = (address: unknown, firstMembership: object) =>
+      JSON.stringify({
+        data: [
+          {
+            hasEmail: address,
+            hasMembership: [
+              { ...firstMembership, id: 'membership-1' },
+              { id: 'membership-2' }
+            ],
+            id: 'person-1'
+          }
+        ]
+      })
+
+    expect(
+      isSameLinkedData(
+        member(['mailto:member@example.org'], { contactPoint: [] }),
+        member('mailto:member@example.org', {})
+      )
+    ).toBe(true)
+    expect(
+      isSameLinkedData(
+        member(['mailto:member@example.org'], {}),
+        member('mailto:other@example.org', {})
+      )
+    ).toBe(false)
+  })
+
   it('[european-parliament] takes nothing published and a first answer as different', () => {
     expect(isSameLinkedData('', answer([], {}))).toBe(false)
   })
