@@ -279,8 +279,8 @@ roll-call votes_ (_How it is read_, _What ingestion found_).
   and its licence paragraph names the Parliament. A candidate's page cites
   « © Union européenne – Source : Parlement européen » with its votes.
 - **The nightly run** asks the Parliament for about thirty files, two
-  seconds apart; its first run in CI reads the whole running term, about
-  270 files and 40 minutes.
+  seconds apart; its first run in CI read the whole running term, about
+  270 files, in 19 minutes (22 December).
 
 ## Not done
 

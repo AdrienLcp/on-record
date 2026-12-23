@@ -34,15 +34,16 @@ The refresh run takes several minutes: the ingest restores the cached
 downloads and datasets, and rebuilds them when `apps/ingest/src` or
 `packages/protocol/src` changed; then Chromium is installed for Lighthouse.
 
-| Error                                         | Fix                                                                                                                         |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `only main deploys`                           | `git switch main`, merge or cherry-pick the work there.                                                                     |
-| `the working tree has uncommitted changes`    | Commit (or `git stash`) first.                                                                                              |
-| `origin/main has commits this checkout lacks` | `git pull --rebase`, then `pnpm validate`, then `pnpm ship`.                                                                |
-| `nothing to ship`                             | Every commit is already pushed. To re-deploy the same commit: `pnpm refresh` (below).                                       |
-| `the ci.yml run failed`                       | The refresh run deploys regardless: fix and ship again. See [troubleshooting.md](troubleshooting.md).                       |
-| `the refresh.yml run failed`                  | Nothing was deployed; the site keeps the previous version. Open the run link; see [troubleshooting.md](troubleshooting.md). |
-| `pushed; follow the … run on …/actions`       | `gh` is missing or logged out; the push is done, watch the page. `gh auth login` fixes it for next time.                    |
+| Error                                         | Fix                                                                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `only main deploys`                           | `git switch main`, merge or cherry-pick the work there.                                                                           |
+| `the working tree has uncommitted changes`    | Commit (or `git stash`) first.                                                                                                    |
+| `origin/main has commits this checkout lacks` | `git pull --rebase`, then `pnpm validate`, then `pnpm ship`.                                                                      |
+| `nothing to ship`                             | Every commit is already pushed. To re-deploy the same commit: `pnpm refresh` (below).                                             |
+| `the ci.yml run failed`                       | The refresh run deploys regardless: fix and ship again. See [troubleshooting.md](troubleshooting.md).                             |
+| `the refresh.yml run failed`                  | Nothing was deployed; the site keeps the previous version. Open the run link; see [troubleshooting.md](troubleshooting.md).       |
+| `GitHub stopped answering while the … run`    | The connection was lost for minutes; the push is done and the run goes on (exit 3). `pnpm ci:watch --workflow <file>` follows it. |
+| `pushed; follow the … run on …/actions`       | `gh` is missing or logged out; the push is done, watch the page. `gh auth login` fixes it for next time.                          |
 
 A green refresh run can still skip its _Deploy_ step: when a newer commit
 reached `main` meanwhile (that commit's own run deploys), or when the
