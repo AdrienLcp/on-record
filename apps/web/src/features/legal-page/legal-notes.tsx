@@ -1,6 +1,7 @@
 import type React from 'react'
 
 import {
+  EUROPEAN_PARLIAMENT_NOTICE_URL,
   HATVP_OPEN_DATA_URL,
   OPEN_DATA_URL,
   OPEN_LICENCE_URL,
@@ -68,6 +69,7 @@ export const LegalNotes: React.FC = () => {
           <RichText
             parts={translate.rich('legal.officials.sources', {
               assembly: outsideLink(OPEN_DATA_URL),
+              europeanParliament: outsideLink(EUROPEAN_PARLIAMENT_NOTICE_URL),
               hatvp: outsideLink(HATVP_OPEN_DATA_URL),
               licence: outsideLink(OPEN_LICENCE_URL),
               method: (children) => (

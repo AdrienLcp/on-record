@@ -43,12 +43,24 @@ list, are in `docs/plans/14-presidential-candidates/polls.md`, section 3.
    `party-choice-search-value.ts`, the group its deputies vote in (`groupId`,
    read on the site's groups page) or `null` when no group votes for it, and
    `deputyId` when the candidate sits in the Assemblée.
-3. The disclosure sentence (`party.disclosure` in `dictionary-fr.ts`) names
+3. For their page (`/candidats/<slug>`): the `slug`, which never changes once
+   online, and where they sat. `closedLegislaturesId` and
+   `europeanParliamentId` only take people listed in
+   `packages/protocol/src/assembly/presidential-candidate-deputies.ts` and
+   `packages/protocol/src/european-parliament/presidential-candidate-members.ts`:
+   add the person there first, then `pnpm ingest` (after
+   `pnpm european-parliament:freeze` for the second, see
+   [Freezing the European Parliament](freezing-the-european-parliament.md)).
+   `senateYearsNotRead` holds years in the Senate before October 2023; a
+   candidate who sat there since needs the page extended first.
+   A candidate who leaves the race loses their page: its address answers that
+   nobody in the race bears that name.
+4. The disclosure sentence (`party.readThroughGroups` in `dictionary-fr.ts`) names
    the parties read through an ally's group: rewrite it when one enters or
    leaves.
-4. The tests that state the compared parties in order:
+5. The tests that state the compared parties in order:
    `presidential-race.test.ts`, `party-comparison.test.ts`.
-5. `pnpm validate`, look at the home page and at `/groupes`, then `pnpm ship`.
+6. `pnpm validate`, look at the home page, at `/groupes` and at the new page, then `pnpm ship`.
 
 Two judgements the script leaves to whoever revises:
 

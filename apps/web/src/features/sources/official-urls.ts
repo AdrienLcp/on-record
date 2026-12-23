@@ -1,11 +1,16 @@
 import type { DeputyId } from '@on-record/protocol/assembly/official-ids'
+import type { EuropeanParliamentMemberId } from '@on-record/protocol/european-parliament/member-record'
 import type { SenateScrutinNumber } from '@on-record/protocol/senate/senate-scrutin-number'
 import type { Senator } from '@on-record/protocol/senate/senator'
 import { withoutAccents } from '@on-record/protocol/without-accents'
 
+import type { IsoDay } from '@/helpers/iso-day'
+
 const ASSEMBLY_ORIGIN = 'https://www.assemblee-nationale.fr'
 
 const SENATE_ORIGIN = 'https://www.senat.fr'
+
+const EUROPEAN_PARLIAMENT_ORIGIN = 'https://www.europarl.europa.eu'
 
 /** The licence every page cites, as the open-data portal links it. */
 export const OPEN_LICENCE_URL =
@@ -16,6 +21,9 @@ export const OPEN_DATA_URL = 'https://data.assemblee-nationale.fr/'
 export const SENATE_OPEN_DATA_URL = 'https://data.senat.fr/'
 
 export const HATVP_OPEN_DATA_URL = 'https://www.hatvp.fr/open-data/'
+
+/** The notice the European Parliament's site puts its own files under. */
+export const EUROPEAN_PARLIAMENT_NOTICE_URL = `${EUROPEAN_PARLIAMENT_ORIGIN}/legal-notice/fr/`
 
 export const officialScrutinUrl = ({
   legislature,
@@ -67,3 +75,28 @@ export const officialSenatorUrl = (
   senator: Pick<Senator, 'firstName' | 'id' | 'lastName'>
 ): string =>
   `${SENATE_ORIGIN}/senateur/${senateSlugOf(`${senator.lastName}_${senator.firstName}`)}${senator.id.toLowerCase()}.html`
+
+export const officialEuropeanParliamentMemberUrl = (
+  memberId: EuropeanParliamentMemberId
+): string => `${EUROPEAN_PARLIAMENT_ORIGIN}/meps/fr/${memberId}`
+
+/** From this sitting on, the Parliament publishes one document a language. */
+const FIRST_DAY_WITH_FRENCH_DOCUMENTS = '2023-10-02'
+
+/**
+ * The document of one sitting day's roll-call votes: the Parliament has no
+ * page for a single vote, which bears its number in there.
+ */
+export const officialRollCallDocumentUrl = ({
+  date,
+  term
+}: {
+  date: IsoDay
+  term: number
+}): string => {
+  const year = date.slice(0, 4)
+  const monthAndDay = date.slice(5)
+  const edition = date >= FIRST_DAY_WITH_FRENCH_DOCUMENTS ? 'FR' : 'XC'
+
+  return `${EUROPEAN_PARLIAMENT_ORIGIN}/RegData/seance_pleniere/proces_verbal/${year}/${monthAndDay}/liste_presence/P${term}_PV(${year})${monthAndDay}(RCV)_${edition}.pdf`
+}

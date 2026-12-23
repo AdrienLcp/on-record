@@ -29,8 +29,8 @@
     --site-nav-fade-start: var(--space-l)
     --site-nav-fade-end: 0px
 
-// Even by their short names the six sections need 27rem beside the wordmark.
-$menu-below: 27rem
+// Even by their short names the seven sections need 31rem beside the wordmark's card.
+$menu-below: 31rem
 
 @layer components
   .site-header
@@ -122,21 +122,21 @@ $menu-below: 27rem
     .site-menu-button
       display: none
 
-    // Six short names do not fit beside the full wordmark: its card stays,
+    // Seven short names do not fit beside the full wordmark: its card stays,
     // and the link keeps its accessible name.
-    @container (#{$menu-below} <= width < 30rem)
+    @container (#{$menu-below} <= width < 37rem)
       .wordmark-text
         display: none
 
-    // The path's long name gives way to its short one where six sections
-    // share a phone's width; the full name stays for screen readers.
+    // The path's long name gives way to its short one where seven sections
+    // share a narrow row; the full name stays for screen readers.
     .site-nav-short
       display: none
 
-    // The full names need 41rem on one line: below, the short ones. Should a
+    // The full names need 45rem on one line: below, the short ones. Should a
     // font fall back wider, the row scrolls sideways under the wordmark rather
     // than the page, the current one brought in view on arrival.
-    @container (#{$menu-below} <= width < 42rem)
+    @container (#{$menu-below} <= width < 46rem)
       // An edge fades while links sit past it, so the row shows it scrolls;
       // the scroll padding keeps a focused link clear of the fade.
       .site-nav
@@ -165,7 +165,7 @@ $menu-below: 27rem
         display: inline
         white-space: nowrap
 
-    // Six sections, even by their short names, outgrow a phone's width: they
+    // Seven sections, even by their short names, outgrow a phone's width: they
     // fold into a menu that drops a ruled list over the page, full names
     // included, and the wordmark gets its name back.
     @include layout.container-narrow($menu-below)
@@ -205,13 +205,12 @@ $menu-below: 27rem
 
     @include layout.wide
       .site-nav
-        gap: var(--space-s)
+        gap: var(--space-xs)
 
       .site-nav-link
         font-size: var(--text-m)
-        padding-inline: var(--space-xs)
 
-    // The switch joins the six full names only where the row holds them all.
+    // The switch joins the seven full names only where the row holds them all.
     @include layout.header-holds-theme-switch
       .theme-switch.divider-tabs
         display: flex

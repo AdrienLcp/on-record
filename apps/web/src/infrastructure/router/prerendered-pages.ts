@@ -1,11 +1,13 @@
 import type { ScrutinKind } from '@on-record/protocol/votes/scrutin-kind'
 
 import { fetchDirectory } from '@/features/deputies/directory-api'
+import { PRESIDENTIAL_RACE } from '@/features/parties/presidential-race'
 import { fetchScrutinIndex } from '@/features/scrutins/scrutins-api'
 import { fetchSenateScrutinIndex } from '@/features/senate-scrutins/senate-scrutins-api'
 import { fetchSenateDirectory } from '@/features/senators/senators-api'
 import { pageModuleFor } from '@/infrastructure/router/routes'
 import {
+  candidateHead,
   deputyHead,
   FIXED_PAGE_HEADS,
   type FixedPage,
@@ -17,6 +19,7 @@ import {
 } from '@/presentation/head/page-heads'
 
 import {
+  candidatePathFor,
   deputyPathFor,
   groupPathFor,
   paths,
@@ -35,6 +38,7 @@ export type PrerenderedPage = {
 }
 
 const FIXED_PAGE_PATHS = {
+  candidates: paths.candidates,
   compare: paths.compare,
   deputies: paths.deputies,
   findMyDeputy: paths.findMyDeputy,
@@ -104,6 +108,15 @@ export const listPrerenderedPages = async (
           path: FIXED_PAGE_PATHS[page]
         })
       ),
+    ...PRESIDENTIAL_RACE.candidates.map((candidate): PrerenderedPage => {
+      const path = candidatePathFor(candidate.slug)
+
+      return {
+        head: candidateHead({ candidate, path }),
+        module: pageModuleFor(paths.candidate),
+        path
+      }
+    }),
     ...deputies.map((deputy): PrerenderedPage => {
       const path = deputyPathFor(deputy.id)
 

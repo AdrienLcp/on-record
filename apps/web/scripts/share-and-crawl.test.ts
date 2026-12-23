@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import { parseDocument } from '@adrienlcp/prerender'
 import { describe, expect, test, vi } from 'vitest'
 
-import { paths } from '@/infrastructure/router/navigation'
+import { PRESIDENTIAL_RACE } from '@/features/parties/presidential-race'
+import { candidatePathFor, paths } from '@/infrastructure/router/navigation'
 import { listPrerenderedPages } from '@/infrastructure/router/prerendered-pages'
 import { SITE_ORIGIN } from '@/presentation/head/site-origin'
 
@@ -93,7 +94,14 @@ describe('sitemap', () => {
     })
 
     expect(locsOf(sitemap).toSorted()).toEqual(
-      FIXED_ROUTE_PATHS.map((path) => `${SITE_ORIGIN}${path}`).toSorted()
+      [
+        ...FIXED_ROUTE_PATHS,
+        ...PRESIDENTIAL_RACE.candidates.map(({ slug }) =>
+          candidatePathFor(slug)
+        )
+      ]
+        .map((path) => `${SITE_ORIGIN}${path}`)
+        .toSorted()
     )
   })
 })

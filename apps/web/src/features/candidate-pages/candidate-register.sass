@@ -1,0 +1,16 @@
+@use '../../presentation/styles/typography'
+
+@layer components
+  .candidate-entry
+    align-items: start
+    display: flex
+    flex-direction: column
+    gap: var(--space-2xs)
+
+    .candidate-entry-name
+      @include typography.emphasis
+
+    .candidate-entry-record
+      @include typography.small
+
+      color: var(--ink-soft)

@@ -5,6 +5,7 @@
 ## Pages
 
 - [Home: parties compared](https://on-record.adrienlcp.com/): the parties running in 2027 side by side, with their group's position on every solemn vote and censure motion of the legislature.
+- [Presidential candidates](https://on-record.adrienlcp.com/candidats): the people running in 2027, chosen by a disclosed poll criterion; each one's page lists their own votes in the Assemblée nationale since 2017 and the European Parliament since July 2009, when they sat there.
 - [Deputies](https://on-record.adrienlcp.com/deputes): everyone who sat in the Assemblée nationale this legislature; each deputy's page lists their public votes beside their group's position that day.
 - [Find my deputy](https://on-record.adrienlcp.com/mon-depute): from a commune or an address, the deputy who sits for that constituency.
 - [Groups](https://on-record.adrienlcp.com/groupes): the political groups of the Assemblée nationale and their position on each public ballot.

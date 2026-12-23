@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { Result } from '@adrienlcp/result'
 
 import type { ClosedLegislatureRecord } from '@on-record/protocol/assembly/closed-legislature-record.ts'
+import { presidentialCandidateDeputyIds } from '@on-record/protocol/assembly/presidential-candidate-deputies.ts'
 import type { DatasetsMeta, Source } from '@on-record/protocol/datasets.ts'
 
 import {
@@ -39,7 +40,6 @@ import {
   measureDatasetFiles,
   toDatasetFiles
 } from '@/domain/assembly-votes/dataset-files.ts'
-import { presidentialCandidateDeputyIds } from '@/domain/assembly-votes/presidential-candidate-deputies.ts'
 import {
   type ConstituencyArchives,
   type ConstituencyReport,

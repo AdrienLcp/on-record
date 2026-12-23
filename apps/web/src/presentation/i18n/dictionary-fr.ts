@@ -112,6 +112,7 @@ export const FR_DICTIONARY = defineDictionary({
   },
   ballot: {
     byDelegation: 'par délégation',
+    byGroupPresident: 'par la présidence du groupe',
     correction: defineTranslation(
       'Mise au point : voulait voter {intended:enum}',
       {
@@ -126,6 +127,145 @@ export const FR_DICTIONARY = defineDictionary({
       against: 'Contre',
       for: 'Pour',
       nonVoting: 'Non-votant'
+    }
+  },
+  candidate: {
+    allCandidates: 'Tous les candidats',
+    chamber: {
+      assembly: 'Assemblée nationale',
+      europeanParliament: 'Parlement européen',
+      senate: 'Sénat'
+    },
+    europeanParliamentPage: 'Sa fiche sur le site du Parlement européen',
+    mandates: {
+      currentLegislature: 'législature en cours, depuis juillet 2024',
+      deputyPage: 'Ses votes, son groupe et ses déclarations',
+      senateNotRead:
+        'Votes non lus par on-record : les données du Sénat reprises ici commencent en octobre 2023.',
+      termNotRead:
+        'Votes non lus par on-record : ceux d’avant juillet 2009 ne sont publiés qu’en PDF.',
+      title: 'Ses mandats de parlementaire',
+      votes: defineTranslation('{count:plural}', {
+        plural: {
+          count: { one: '{?} vote enregistré', other: '{?} votes enregistrés' }
+        }
+      })
+    },
+    missing: 'Aucune personne en lice pour 2027 ne porte ce nom ici.',
+    notes: {
+      assemblyLinks:
+        'Chaque scrutin mène à sa page sur le site de l’Assemblée nationale : on-record ne reprend que la législature en cours.',
+      byGroupPresidents: defineTranslation(
+        '<list>{count:plural}</list> par la présidence de son groupe : au printemps 2020, pendant la crise sanitaire, elle votait pour tous ses membres. Ces votes ne disent rien de sa présence.',
+        {
+          plural: {
+            count: {
+              one: '{?} vote a été émis',
+              other: '{?} votes ont été émis'
+            }
+          }
+        }
+      ),
+      congress:
+        'Le vote du Congrès du 4 mars 2024, qui a inscrit l’IVG dans la Constitution, réunissait députés et sénateurs : il n’est pas dans cette liste.',
+      corrections:
+        'Une mise au point déclarée après le vote est montrée à côté : elle ne change pas le résultat.',
+      delegated: defineTranslation(
+        '<list>{count:plural}</list> par délégation : une autre personne a voté en son nom, comme le règlement le permet.',
+        {
+          plural: {
+            count: {
+              one: '{?} vote a été émis',
+              other: '{?} votes ont été émis'
+            }
+          }
+        }
+      ),
+      europeanLinks:
+        'Chaque vote mène au document PDF de sa journée de séance, où il porte le même numéro.',
+      labels:
+        'Les intitulés sont ceux du Parlement, parfois en anglais ou très courts : « Am » est un amendement, « § » un paragraphe du texte.',
+      lastScrutin:
+        'Le dernier scrutin public de cette législature date du 24 février 2022, quatre mois avant sa fin.',
+      noCorrections:
+        'Les corrections de vote déclarées après coup ne figurent pas dans les fichiers de cette période.',
+      rollCallOnly:
+        'Le Parlement européen n’enregistre les noms que pour une partie de ses votes, dits par appel nominal. Les autres ne sont comptés nulle part ici.',
+      title: 'Comment lire ces votes'
+    },
+    party: {
+      compare: 'Comparer les partis en lice, vote par vote',
+      groupVotes: 'Les votes de ce groupe',
+      inAllyGroup:
+        '{party} n’a pas de groupe à l’Assemblée : ses députés siègent dans celui d’un parti allié. Les votes de ce groupe ne sont pas ceux de la personne en lice.',
+      title: 'Son parti à l’Assemblée',
+      withGroup:
+        '{party} a un groupe à l’Assemblée. Ses votes sont ceux de ses députés, pas ceux de la personne en lice.',
+      withoutGroup:
+        '{party} n’a pas de groupe à l’Assemblée : il n’y a pas de position de groupe à montrer.'
+    },
+    seat: {
+      label: 'Mandat',
+      legend: 'Choisir le mandat',
+      option: '{chamber}, {years}'
+    },
+    source: {
+      assembly:
+        'Source : Assemblée nationale, données ouvertes, sous <licence>Licence Ouverte</licence>.',
+      europeanParliament:
+        '© Union européenne – Source : Parlement européen (<notice>conditions de réutilisation</notice>).'
+    },
+    standing: '{party}, en lice pour la présidentielle de 2027',
+    votes: {
+      assemblyBallots: {
+        againstGroup: 'Différents de la position de son groupe',
+        all: 'Tous ses votes',
+        byGroupPresidents: 'Émis par la présidence du groupe',
+        corrected: 'Avec une mise au point',
+        delegated: 'Votés par délégation',
+        withGroup: 'Comme la position de son groupe'
+      },
+      count: defineTranslation('{count:plural}', {
+        plural: {
+          count: { one: '{?} vote', other: '{?} votes', zero: 'Aucun vote' }
+        }
+      }),
+      empty: 'Aucun vote ne correspond à ces critères.',
+      recordedOnly:
+        'Seuls les votes enregistrés à son nom sont listés : leur nombre ne mesure pas sa présence.',
+      rollCallBallots: {
+        abstention: 'Abstentions',
+        against: 'Votes contre',
+        all: 'Tous ses votes',
+        corrected: 'Avec une mise au point',
+        for: 'Votes pour'
+      }
+    },
+    withoutVotes: {
+      context:
+        'On ne vote en séance qu’avec un mandat de parlementaire : ne pas en avoir eu ne dit rien des positions prises ailleurs.',
+      text: 'on-record n’a trouvé aucun mandat de {name} à l’Assemblée nationale, au Sénat ou au Parlement européen : il n’existe donc aucun vote à montrer à son nom.',
+      title: 'Aucun vote parlementaire'
+    },
+    years: {
+      period: defineTranslation('{from:number}-{to:number}', {
+        number: { from: { useGrouping: false }, to: { useGrouping: false } }
+      }),
+      since: defineTranslation('depuis {from:number}', {
+        number: { from: { useGrouping: false } }
+      })
+    }
+  },
+  candidates: {
+    lead: 'Ce que chaque personne en lice a voté elle-même quand elle siégeait dans un parlement, vote par vote, d’après les données officielles.',
+    listTitle: 'En lice pour 2027',
+    officialList:
+      'Ce n’est pas la liste officielle : le Conseil constitutionnel la publiera en mars 2027.',
+    title: 'Candidats à la présidentielle de 2027',
+    votes: {
+      assembly: 'Votes à l’Assemblée nationale',
+      europeanParliament: 'Votes au Parlement européen',
+      none: 'Aucun mandat de parlementaire, donc aucun vote'
     }
   },
   common: {
@@ -680,6 +820,13 @@ export const FR_DICTIONARY = defineDictionary({
   },
   head: {
     assembly: 'Assemblée nationale',
+    candidate:
+      '{name} ({party}), en lice pour la présidentielle de 2027 : ses propres votes à l’Assemblée nationale ou au Parlement européen, un par un, d’après les données officielles. Sans classement.',
+    candidatePage: '{name} (présidentielle 2027)',
+    candidates:
+      'Les candidats en lice pour la présidentielle de 2027 et leurs propres votes à l’Assemblée nationale et au Parlement européen, d’après les données officielles, avec le critère qui les a fait retenir.',
+    candidateWithoutVotes:
+      '{name} ({party}), en lice pour la présidentielle de 2027 : on-record n’a trouvé aucun mandat de parlementaire, et montre ce que les données disent de son parti.',
     compare:
       'Les partis en lice pour 2027 côte à côte, vote par vote : la position de leur groupe sur chaque vote solennel et chaque motion de censure de la législature, d’après les données officielles de l’Assemblée nationale.',
     deputies:
@@ -740,6 +887,7 @@ export const FR_DICTIONARY = defineDictionary({
       'Dites ce que vous auriez voté sur douze textes de l’Assemblée nationale, et voyez quels partis en lice pour 2027 ont fait le même choix, texte par texte. Données officielles, sans classement ni consigne de vote.'
   },
   header: {
+    candidates: 'Candidats',
     compare: 'Comparer',
     deputies: 'Députés',
     groups: 'Groupes',
@@ -786,7 +934,7 @@ export const FR_DICTIONARY = defineDictionary({
       retention:
         'Le site est reconstruit chaque nuit à partir des fichiers officiels : il garde une donnée tant que sa source la publie, et une donnée retirée ou corrigée à la source l’est ici le lendemain.',
       sources:
-        'Elles viennent des données ouvertes de l’<assembly>Assemblée nationale</assembly>, du <senate>Sénat</senate> et de la <hatvp>Haute Autorité pour la transparence de la vie publique</hatvp>, publiées sous <licence>Licence Ouverte</licence>. La liste de chaque fichier lu et sa date est sur la page <method>Méthode et sources</method>.'
+        'Elles viennent des données ouvertes de l’<assembly>Assemblée nationale</assembly>, du <senate>Sénat</senate> et de la <hatvp>Haute Autorité pour la transparence de la vie publique</hatvp>, publiées sous <licence>Licence Ouverte</licence>, et du <europeanParliament>Parlement européen</europeanParliament>, selon ses propres conditions de réutilisation. La liste de chaque fichier lu et sa date est sur la page <method>Méthode et sources</method>.'
     },
     publisher: {
       address:
@@ -823,7 +971,7 @@ export const FR_DICTIONARY = defineDictionary({
   },
   method: {
     dataLead:
-      'Le site lit les fichiers publiés par l’Assemblée nationale sur data.assemblee-nationale.fr et par le Sénat sur data.senat.fr. Ils sont téléchargés chaque nuit, vérifiés, puis convertis. Un seul chiffre est recalculé : la position de chaque groupe, expliquée plus bas. Au Sénat, les scrutins couverts commencent au renouvellement du 2 octobre 2023. Les déclarations d’intérêts viennent de la liste publiée par la Haute Autorité pour la transparence de la vie publique (HATVP), et de chaque déclaration publiée en données ouvertes.',
+      'Le site lit les fichiers publiés par l’Assemblée nationale sur data.assemblee-nationale.fr et par le Sénat sur data.senat.fr. Ils sont téléchargés chaque nuit, vérifiés, puis convertis. Un seul chiffre est recalculé : la position de chaque groupe, expliquée plus bas. Au Sénat, les scrutins couverts commencent au renouvellement du 2 octobre 2023. Pour les personnes en lice en 2027 qui y ont siégé, le site lit aussi les votes par appel nominal du Parlement européen depuis juillet 2009, et ceux de l’Assemblée depuis juin 2017. Les déclarations d’intérêts viennent de la liste publiée par la Haute Autorité pour la transparence de la vie publique (HATVP), et de chaque déclaration publiée en données ouvertes.',
     dataTitle: 'Les données',
     generatedAt: defineTranslation(
       'Dernière génération des données : {day:date}.',
@@ -914,8 +1062,8 @@ export const FR_DICTIONARY = defineDictionary({
     candidate: '<person>{name}</person>, {party}',
     candidateWithoutVotes:
       '<person>{name}</person>, {party} : ni groupe ni siège à l’Assemblée, donc aucun vote à comparer',
-    disclosure: defineTranslation(
-      '<strong>Candidats en lice</strong> : {threshold:number} % ou plus dans la moyenne des <polls>{count:number} sondages</polls> réalisés du {from:date} au {to:date}, les {days:number} jours avant la mise à jour du {updatedOn:date}. Liste choisie par on-record et revue quand les sondages bougent. Un candidat se lit ici par le groupe où siègent les députés de son parti : Place publique, sans groupe, par le groupe socialiste (SOC). Les groupes alliés (UDR, Dem) ne sont pas fondus dans un parti.',
+    criterion: defineTranslation(
+      '<strong>Candidats en lice</strong> : {threshold:number} % ou plus dans la moyenne des <polls>{count:number} sondages</polls> réalisés du {from:date} au {to:date}, les {days:number} jours avant la mise à jour du {updatedOn:date}. Liste choisie par on-record et revue quand les sondages bougent.',
       { date: { from: ON_DAY, to: ON_DAY, updatedOn: ON_DAY } }
     ),
     filterLabel: 'Filtrer par parti',
@@ -930,6 +1078,8 @@ export const FR_DICTIONARY = defineDictionary({
     noGroupShown: 'Aucun des groupes choisis n’apparaît ici.',
     noVote: 'aucun vote',
     others: 'Autres groupes',
+    readThroughGroups:
+      'Un candidat se lit ici par le groupe où siègent les députés de son parti : Place publique, sans groupe, par le groupe socialiste (SOC). Les groupes alliés (UDR, Dem) ne sont pas fondus dans un parti. Ses propres votes sont sur sa page.',
     showAll: 'Tout afficher',
     showAllGroups: 'Afficher tous les groupes',
     showOnly: 'N’afficher que',
@@ -967,6 +1117,11 @@ export const FR_DICTIONARY = defineDictionary({
       text: 'Chaque chiffre mène à la liste des votes dont il est tiré, et chaque page cite sa source officielle.',
       title: 'Chaque chiffre se vérifie'
     }
+  },
+  rollCall: {
+    reference: defineTranslation('Vote n° {number:number}', {
+      number: { number: { useGrouping: false } }
+    })
   },
   scrutin: {
     allScrutins: 'Tous les scrutins',

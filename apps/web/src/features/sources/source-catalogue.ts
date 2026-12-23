@@ -1,4 +1,7 @@
-import { OPEN_LICENCE_URL } from './official-urls'
+import {
+  EUROPEAN_PARLIAMENT_NOTICE_URL,
+  OPEN_LICENCE_URL
+} from './official-urls'
 
 /** A licence a source is published under, as the sources page cites it. */
 export type SourceLicence = {
@@ -15,7 +18,7 @@ const CREATIVE_COMMONS_BY_4: SourceLicence = {
 /** The notice the European Parliament's site puts its own files under. */
 const EUROPEAN_PARLIAMENT_NOTICE: SourceLicence = {
   name: 'europeanParliamentNotice',
-  url: 'https://www.europarl.europa.eu/legal-notice/fr/'
+  url: EUROPEAN_PARLIAMENT_NOTICE_URL
 }
 
 const LICENCE_OUVERTE: SourceLicence = {

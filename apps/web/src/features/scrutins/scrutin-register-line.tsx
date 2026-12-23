@@ -4,6 +4,7 @@ import type { ScrutinKind } from '@on-record/protocol/votes/scrutin-kind'
 import type { ScrutinOutcome } from '@on-record/protocol/votes/scrutin-outcome'
 import type { VoteTotals } from '@on-record/protocol/votes/vote-totals'
 
+import { relForTarget } from '@/helpers/links'
 import { dateOfDay } from '@/infrastructure/dates'
 import {
   type TravellingTitle,
@@ -11,6 +12,7 @@ import {
 } from '@/infrastructure/router/travelling-title'
 import { TravellingName } from '@/presentation/components/travelling-name'
 import { Link } from '@/presentation/components/ui/link'
+import { NewTabMark } from '@/presentation/components/ui/new-tab-mark'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
 import { OutcomeStamp } from './outcome-stamp'
@@ -24,7 +26,7 @@ type ScrutinRegisterLineProps = {
   /** What the surrounding list knows, such as one member's vote. */
   children?: React.ReactNode
   date: string
-  /** The scrutin's own page. */
+  /** The scrutin's own page, here or on the publisher's site. */
   href: string
   kind: ScrutinKind
   /** How the line names the text, when it knows better than the official subject. */
@@ -33,9 +35,13 @@ type ScrutinRegisterLineProps = {
   /** How the chamber numbers it: « Scrutin n° 340 ». */
   reference: string
   title: ScrutinTitle
-  totals: VoteTotals
-  /** The name handed to the scrutin's page, which flies into its title. */
-  travelling: TravellingTitle
+  /** Left out when the dataset does not carry them. */
+  totals?: VoteTotals
+  /**
+   * The name handed to the scrutin's page, which flies into its title. Left
+   * out when `href` leads to the publisher's site, opened in a new tab.
+   */
+  travelling?: TravellingTitle
 }
 
 /**
@@ -56,6 +62,7 @@ export const ScrutinRegisterLine: React.FC<ScrutinRegisterLineProps> = ({
   travelling
 }) => {
   const translate = useTranslate()
+  const subject = name ?? <ScrutinSubject title={title} />
 
   return (
     <article className='scrutin-line'>
@@ -71,24 +78,38 @@ export const ScrutinRegisterLine: React.FC<ScrutinRegisterLineProps> = ({
         </span>
       </p>
       <h3 className='scrutin-line-title'>
-        <Link
-          className='scrutin-line-link'
-          href={href}
-          routerOptions={travellingTo(travelling)}
-        >
-          <TravellingName travelKey={travelling.key}>
-            {name ?? <ScrutinSubject title={title} />}
-          </TravellingName>
-        </Link>
+        {travelling === undefined ? (
+          <Link
+            className='scrutin-line-link'
+            href={href}
+            rel={relForTarget({ target: '_blank' })}
+            target='_blank'
+          >
+            {subject}
+            <NewTabMark />
+          </Link>
+        ) : (
+          <Link
+            className='scrutin-line-link'
+            href={href}
+            routerOptions={travellingTo(travelling)}
+          >
+            <TravellingName travelKey={travelling.key}>
+              {subject}
+            </TravellingName>
+          </Link>
+        )}
       </h3>
       <ScrutinTitleDetail title={title} />
       <div className='scrutin-line-result'>
         <OutcomeStamp outcome={outcome} />
-        <span className='scrutin-line-totals'>
-          {kind === 'censure'
-            ? translate('scrutin.totals.censure', { for: totals.for })
-            : translate('scrutin.totals.vote', totals)}
-        </span>
+        {totals !== undefined && (
+          <span className='scrutin-line-totals'>
+            {kind === 'censure'
+              ? translate('scrutin.totals.censure', { for: totals.for })
+              : translate('scrutin.totals.vote', totals)}
+          </span>
+        )}
       </div>
       {children}
     </article>

@@ -6,6 +6,10 @@ import type { SenateScrutinSummary } from '@on-record/protocol/senate/senate-scr
 import type { Senator } from '@on-record/protocol/senate/senator'
 
 import { fullNameOf, latestGroupIdOf } from '@/features/deputies/deputy'
+import {
+  hasOwnVotes,
+  type RaceCandidate
+} from '@/features/parties/presidential-race'
 import { scrutinSubjectText } from '@/features/scrutins/scrutin-subject-text'
 import { scrutinTitleOf } from '@/features/scrutins/scrutin-title'
 import { senateScrutinTitleOf } from '@/features/senate-scrutins/senate-title'
@@ -66,6 +70,7 @@ const memberPerson = ({
 
 /** A page whose head does not depend on a record. */
 export type FixedPage =
+  | 'candidates'
   | 'compare'
   | 'deputies'
   | 'findMyDeputy'
@@ -82,6 +87,9 @@ export const documentTitleFor = (page: string): string =>
   `${page} — ${translate('common.siteName')}`
 
 export const FIXED_PAGE_HEADS: Record<FixedPage, PageHead> = {
+  candidates: {
+    description: translate('head.candidates')
+  },
   compare: {
     description: translate('head.compare')
   },
@@ -111,6 +119,36 @@ export const FIXED_PAGE_HEADS: Record<FixedPage, PageHead> = {
   },
   voteMatch: {
     description: translate('head.voteMatch')
+  }
+}
+
+/** A candidate who sits has a page as a deputy too: the title tells the two apart. */
+export const candidatePageTitle = (name: string): string =>
+  translate('head.candidatePage', { name })
+
+export const candidateHead = ({
+  candidate,
+  path
+}: {
+  candidate: RaceCandidate
+  /** Where the page is served, from the site root. */
+  path: string
+}): PageHead => {
+  const { name } = candidate
+  const party = translate(`party.names.${candidate.party.id}`)
+
+  return {
+    description: translate(
+      hasOwnVotes(candidate) ? 'head.candidate' : 'head.candidateWithoutVotes',
+      { name, party }
+    ),
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      affiliation: { '@type': 'Organization', name: party },
+      name,
+      url: `${SITE_ORIGIN}${path}`
+    }
   }
 }
 

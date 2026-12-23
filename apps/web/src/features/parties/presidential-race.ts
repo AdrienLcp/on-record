@@ -2,6 +2,8 @@ import type {
   DeputyId,
   OrganId
 } from '@on-record/protocol/assembly/official-ids'
+import type { PresidentialCandidateDeputyId } from '@on-record/protocol/assembly/presidential-candidate-deputies'
+import type { PresidentialCandidateMemberId } from '@on-record/protocol/european-parliament/presidential-candidate-members'
 
 export type PartyId =
   | 'lfi'
@@ -31,13 +33,27 @@ export type RaceParty = {
 
 type PartyWithoutGroup = { id: PartyId; groupId: null }
 
+/** Years a candidate sat in the Senate before the votes on-record reads. */
+export type SenateYearsNotRead = {
+  officialUrl: string
+  /** Oldest first. */
+  years: readonly { from: number; to: number }[]
+}
+
 export type RaceCandidate = {
+  /** Their votes before July 2024, when they sat in the Assemblée then. */
+  closedLegislaturesId: PresidentialCandidateDeputyId | null
+  /** Their deputy page, when they sit in the Assemblée. */
+  deputyId: DeputyId | null
+  /** Their votes at the European Parliament, when they sat there. */
+  europeanParliamentId: PresidentialCandidateMemberId | null
   name: string
+  party: RaceParty | PartyWithoutGroup
   /** Their mean share across the polls of the window, in percent. */
   pollAverage: number
-  /** Their own page, when they sit in the Assemblée. */
-  deputyId: DeputyId | null
-  party: RaceParty | PartyWithoutGroup
+  senateYearsNotRead: SenateYearsNotRead | null
+  /** What their page's address ends with. */
+  slug: string
 }
 
 const votesThroughGroup = (
@@ -46,7 +62,9 @@ const votesThroughGroup = (
 
 const CANDIDATES: readonly RaceCandidate[] = [
   {
+    closedLegislaturesId: 'PA720614',
     deputyId: 'PA720614',
+    europeanParliamentId: '28210',
     name: 'Marine Le Pen',
     party: {
       groupBearsItsName: true,
@@ -54,10 +72,14 @@ const CANDIDATES: readonly RaceCandidate[] = [
       id: 'rn',
       sitsInAllyGroup: false
     },
-    pollAverage: 32.8
+    pollAverage: 32.8,
+    senateYearsNotRead: null,
+    slug: 'marine-le-pen'
   },
   {
+    closedLegislaturesId: 'PA2150',
     deputyId: null,
+    europeanParliamentId: '96742',
     name: 'Jean-Luc Mélenchon',
     party: {
       groupBearsItsName: false,
@@ -65,16 +87,31 @@ const CANDIDATES: readonly RaceCandidate[] = [
       id: 'lfi',
       sitsInAllyGroup: false
     },
-    pollAverage: 18.3
+    pollAverage: 18.3,
+    senateYearsNotRead: {
+      officialUrl:
+        'https://www.senat.fr/senateur/melenchon_jean_luc86039k.html',
+      years: [
+        { from: 1986, to: 2000 },
+        { from: 2004, to: 2010 }
+      ]
+    },
+    slug: 'jean-luc-melenchon'
   },
   {
+    closedLegislaturesId: null,
     deputyId: null,
+    europeanParliamentId: null,
     name: 'David Lisnard',
     party: { groupId: null, id: 'nouvelleEnergie' },
-    pollAverage: 16.4
+    pollAverage: 16.4,
+    senateYearsNotRead: null,
+    slug: 'david-lisnard'
   },
   {
+    closedLegislaturesId: null,
     deputyId: null,
+    europeanParliamentId: '197694',
     name: 'Raphaël Glucksmann',
     party: {
       groupBearsItsName: false,
@@ -82,7 +119,9 @@ const CANDIDATES: readonly RaceCandidate[] = [
       id: 'placePublique',
       sitsInAllyGroup: true
     },
-    pollAverage: 11.9
+    pollAverage: 11.9,
+    senateYearsNotRead: null,
+    slug: 'raphael-glucksmann'
   }
 ]
 
@@ -117,3 +156,17 @@ export const PRESIDENTIAL_RACE = {
 /** The race party a group's positions speak for, if any. */
 export const racePartyOfGroup = (groupId: OrganId): RaceParty | null =>
   PRESIDENTIAL_RACE.parties.find((party) => party.groupId === groupId) ?? null
+
+export const candidateOfSlug = (slug: string): RaceCandidate | null =>
+  PRESIDENTIAL_RACE.candidates.find((candidate) => candidate.slug === slug) ??
+  null
+
+/** They sat in a parliament whose votes on-record reads. */
+export const hasOwnVotes = ({
+  closedLegislaturesId,
+  deputyId,
+  europeanParliamentId
+}: RaceCandidate): boolean =>
+  closedLegislaturesId !== null ||
+  deputyId !== null ||
+  europeanParliamentId !== null

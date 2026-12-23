@@ -67,8 +67,9 @@ People search for their deputy's name, and a plain SPA is poorly indexed. After
 renders each indexed page into its own HTML document (`apps/web/scripts/prerender.ts`),
 which the browser hydrates in place:
 
-- **Prerendered:** the home, list and method pages, every deputy page, and the
-  solemn votes and motions of censure — about 750 documents, beside the
+- **Prerendered:** the home, list and method pages, every deputy, senator and
+  candidate page, and the solemn votes and motions of censure of both
+  chambers — about 1,300 documents, beside the
   datasets, under `MAX_PUBLISHED_FILES` (`packages/protocol/src/deploy-budget.ts`),
   which the build checks against its whole output.
 - **Client-rendered:** the ordinary scrutins (8,000+, mostly amendments). Pages

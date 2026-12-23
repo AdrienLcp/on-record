@@ -2,30 +2,4 @@
 
 @layer components
   .deputy-page
-    @include layout.page
-
-    gap: var(--space-l)
-
-    .deputy-columns
-      display: grid
-      gap: var(--space-l)
-
-    .deputy-main
-      display: flex
-      flex-direction: column
-      gap: var(--space-l)
-      min-width: 0
-
-    .deputy-aside
-      // On a phone the group history comes first: it says which group each vote below is filed under.
-      order: -1
-
-    @include layout.container-wide(layout.$wide-screen)
-      .deputy-columns
-        align-items: start
-        grid-template-columns: minmax(0, 1fr) 20rem
-
-      .deputy-aside
-        order: 0
-        position: sticky
-        top: calc(var(--header-height) + var(--space-m))
+    @include layout.dossier('.deputy-columns', '.deputy-main', '.deputy-aside')

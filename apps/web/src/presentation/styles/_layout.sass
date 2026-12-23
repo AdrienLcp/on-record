@@ -3,8 +3,8 @@
 @use '@adrienlcp/styles/breakpoints'
 @use '@adrienlcp/styles/containers'
 
-/// The header holds the theme switch from here, beside the wordmark and the six
-/// full section names (about 64rem with the gutters); the footer holds it below.
+/// The header holds the theme switch from here, beside the wordmark and the
+/// seven full section names (about 68rem with the gutters); the footer holds it below.
 @mixin header-holds-theme-switch
   @media (width >= 70rem)
     @content
@@ -26,6 +26,36 @@
   @include page
 
   padding-block: var(--page-padding-block-start) var(--page-padding-block-end)
+
+/// A person's page: their record, and an aside that follows it on a desk. On a
+/// phone the aside comes first: it says what each vote below is filed under.
+@mixin dossier($columns, $main, $aside)
+  @include page
+
+  gap: var(--space-l)
+
+  #{$columns}
+    display: grid
+    gap: var(--space-l)
+
+  #{$main}
+    display: flex
+    flex-direction: column
+    gap: var(--space-l)
+    min-width: 0
+
+  #{$aside}
+    order: -1
+
+  @include containers.container-wide(breakpoints.$wide-screen)
+    #{$columns}
+      align-items: start
+      grid-template-columns: minmax(0, 1fr) 20rem
+
+    #{$aside}
+      order: 0
+      position: sticky
+      top: calc(var(--header-height) + var(--space-m))
 
 /// Text a reader reads line by line stays within a comfortable measure.
 @mixin prose

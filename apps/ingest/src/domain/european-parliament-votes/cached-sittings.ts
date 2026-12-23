@@ -1,6 +1,7 @@
 import { Result } from '@adrienlcp/result'
 
 import type { EuropeanParliamentMemberId } from '@on-record/protocol/european-parliament/member-record.ts'
+import type { ListedMember } from '@on-record/protocol/european-parliament/presidential-candidate-members.ts'
 
 import {
   type MemberBallot,
@@ -17,7 +18,6 @@ import {
   isWithinTerm,
   type ParliamentTerm
 } from '@/domain/european-parliament-votes/parliament-terms.ts'
-import type { ListedMember } from '@/domain/european-parliament-votes/presidential-candidate-members.ts'
 import { readDecisionsFile } from '@/domain/european-parliament-votes/raw-decisions.ts'
 import { readMeetingsFile } from '@/domain/european-parliament-votes/raw-meetings.ts'
 import {

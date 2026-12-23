@@ -1,0 +1,17 @@
+@use '../../presentation/styles/typography'
+
+@layer components
+  .candidate-mandates
+    .mandate
+      align-items: start
+      display: flex
+      flex-direction: column
+      gap: var(--space-2xs)
+
+    .mandate-name
+      @include typography.emphasis
+
+    .mandate-detail
+      @include typography.small
+
+      color: var(--ink-soft)

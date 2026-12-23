@@ -8,7 +8,8 @@ listed members' ballots are committed as
 which `pnpm ingest` reads in place of those terms. The running term is read
 by `pnpm ingest` itself.
 
-Run it when `presidential-candidate-members.ts` changes (a candidate who sat
+Run it when `presidential-candidate-members.ts`
+(`packages/protocol/src/european-parliament/`) changes (a candidate who sat
 in the European Parliament enters or leaves the list), or when a term ends
 and `parliament-terms.ts` closes it. `pnpm ingest` refuses a file frozen for
 another list or other terms (`stale_closed_terms`).

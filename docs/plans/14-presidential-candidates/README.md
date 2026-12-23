@@ -3,7 +3,7 @@
 **State: researched and decided on 22 December 2026; the race list is
 revised, the sources are verified, and the candidates' votes in the
 Assemblée's 15th and 16th legislatures and in the European Parliament since
-July 2009 are datasets. Their pages are not built.** _Build plan_ below says
+July 2009 are datasets, shown on a page per candidate.** _Build plan_ below says
 which session comes next.
 
 **Reading this step.** This file is enough to decide. The three notes beside
@@ -185,7 +185,7 @@ One session per line, in this order: each needs the one before.
 | 1   | Sources                     | A section of `docs/data-sources.md` per source of decision 3; no code                                | done, 22 December |
 | 2   | Earlier Assemblée records   | The candidates' own votes in the 15th and 16th legislatures, as a dataset, with its protocol type    | done, 22 December |
 | 3   | European Parliament records | The same record for a member of the European Parliament                                              | done, 22 December |
-| 4   | Candidate pages             | `/candidats` and `/candidats/<name>`, their skeletons, prerender, sitemap, links from the disclosure | to do             |
+| 4   | Candidate pages             | `/candidats` and `/candidats/<name>`, their skeletons, prerender, sitemap, links from the disclosure | done, 23 December |
 | 5   | Official list               | The Conseil constitutionnel's list in place of the race's rule, when it is published (by 26 March)   | to do             |
 
 - **A vote of a closed legislature links to its page on the publisher's
@@ -215,11 +215,10 @@ One session per line, in this order: each needs the one before.
   marked as votes by group presidents. No ballot falls outside a seat
   period. The other six are in `docs/data-sources.md`.
 - **The list of people** is
-  `apps/ingest/src/domain/assembly-votes/presidential-candidate-deputies.ts`,
-  one identifier a line; a listed person who sat in neither legislature
-  fails the run. The candidate list session 4 writes for the web is the
-  second reader of these identifiers: move the list to `packages/protocol`
-  then, so a page cannot ask for a record ingestion did not write.
+  `packages/protocol/src/assembly/presidential-candidate-deputies.ts`, one
+  identifier a line; a listed person who sat in neither legislature fails
+  the run. The race file's identifiers are typed by it, so a page cannot ask
+  for a record ingestion did not write.
 - **What the page says from this dataset**: how many ballots were cast by
   delegation; that the 30 solemn votes of spring 2020 were cast by each
   group's president and prove no presence; that only recorded votes are
@@ -253,10 +252,9 @@ roll-call votes_ (_How it is read_, _What ingestion found_).
   reads it as the route's other heavy datasets are read, never awaited, and
   a split by term is the first thing to try if the page is slow.
 - **The list of people** is
-  `apps/ingest/src/domain/european-parliament-votes/presidential-candidate-members.ts`:
+  `packages/protocol/src/european-parliament/presidential-candidate-members.ts`:
   the public number, and for a member who sat before July 2019 the internal
-  number of the XML files. It moves to `packages/protocol` with the
-  Assemblée's list. A change to it needs `pnpm european-parliament:freeze`
+  number of the XML files. A change to it needs `pnpm european-parliament:freeze`
   (`docs/operations/freezing-the-european-parliament.md`).
 - **What the page says from this dataset**:
   - names are recorded on part of the votes only, so the page counts
@@ -272,7 +270,7 @@ roll-call votes_ (_How it is read_, _What ingestion found_).
   where it bears the ballot's `number`; `official-urls.ts` builds the
   address from the term and the date:
   `https://www.europarl.europa.eu/RegData/seance_pleniere/proces_verbal/<yyyy>/<mm-dd>/liste_presence/P<term>_PV(<yyyy>)<mm-dd>(RCV)_XC.pdf`
-  for the 7th to 9th terms, ending `_FR.pdf` for the 10th.
+  until September 2023, ending `_FR.pdf` from the sitting of 2 October 2023.
 - **Citation**: both sources are on the method page
   (`european-parliament-votes`, CC BY 4.0;
   `european-parliament-roll-call-files`, the Parliament's legal notice),
@@ -281,6 +279,27 @@ roll-call votes_ (_How it is read_, _What ingestion found_).
 - **The nightly run** asks the Parliament for about thirty files, two
   seconds apart; its first run in CI read the whole running term, about
   270 files, in 19 minutes (22 December).
+
+### Session 4 — what was built
+
+- **`/candidats`**: the race's candidates in its order, each with their
+  party and the parliaments whose votes the site reads, then the criterion
+  of the race and the note that this is not the official list.
+- **`/candidats/<slug>`** (`apps/web/src/features/candidate-pages/`): one
+  seat at a time, latest first, named in the address (`?mandat=`). The aside lists every parliamentary seat,
+  those whose votes are not read included (Le Pen's 2004–2009 term,
+  Mélenchon's years in the Senate), and what the party has in the Assemblée,
+  said to be its deputies' votes and not the candidate's. The current
+  legislature stays on the deputy page, which the aside links to.
+- **The notes** (_Comment lire ces votes_) say everything the session 2 and
+  3 blocks ask for; the ballots by delegation and by group presidents are
+  counts that open the filtered list.
+- **A candidate who never sat** (Lisnard) has a page that says on-record
+  found no seat, so no vote exists.
+- **The names in the race's disclosure** lead to these pages, Le Pen's
+  included; the header has a seventh section, _Candidats_.
+- **Not built**: a senator's votes on a candidate page. An official candidate
+  who sat in the Senate since October 2023 needs it.
 
 ## Not done
 

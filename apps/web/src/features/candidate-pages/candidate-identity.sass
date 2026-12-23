@@ -1,0 +1,18 @@
+@use '../../presentation/styles/typography'
+
+@layer components
+  .candidate-facts
+    @include typography.lead
+
+  .candidate-sources
+    @include typography.small
+
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-xs) var(--space-l)
+    list-style: none
+
+  .candidate-aside
+    display: flex
+    flex-direction: column
+    gap: var(--space-l)

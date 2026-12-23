@@ -22,6 +22,8 @@ import type {
 
 /** Every page of the site; the URLs are French because the readers are. */
 export const paths = {
+  candidate: '/candidats/:candidateSlug',
+  candidates: '/candidats',
   compare: '/',
   deputies: '/deputes',
   deputy: '/deputes/:deputyId',
@@ -59,6 +61,7 @@ export const searchParamNames = {
   parties: 'partis',
   query: 'q',
   scope: 'periode',
+  seat: 'mandat',
   step: 'fiche',
   view: 'vue'
 } as const
@@ -99,6 +102,17 @@ const withSearch = ({
 
   return `${path}${query === '' ? '' : `?${query}`}${hash === undefined ? '' : `#${hash}`}`
 }
+
+/** A candidate's page; with filters, it opens on their list of votes. */
+export const candidatePathFor = (
+  candidateSlug: string,
+  search: SearchValues = {}
+): string =>
+  withSearch({
+    hash: Object.keys(search).length === 0 ? undefined : VOTES_FRAGMENT,
+    path: pathFor(paths.candidate, { candidateSlug }),
+    search
+  })
 
 export const deputyPathFor = (
   deputyId: DeputyId,

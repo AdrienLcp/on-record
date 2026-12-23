@@ -3,6 +3,7 @@
 @layer components
   .text-link
     @include links.underline(var(--underline-soft))
+    @include links.new-tab-mark
 
     border-radius: var(--radius-s)
     color: var(--accent)
@@ -15,10 +16,3 @@
     &[data-pressed]
       color: var(--accent-pressed)
       text-decoration-color: currentColor
-
-    .new-tab-icon
-      display: inline-block
-      height: 0.85em
-      margin-inline-start: 0.2em
-      vertical-align: -0.05em
-      width: 0.85em

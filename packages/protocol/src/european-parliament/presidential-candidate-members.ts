@@ -1,4 +1,4 @@
-import type { EuropeanParliamentMemberId } from '@on-record/protocol/european-parliament/member-record.ts'
+import type { EuropeanParliamentMemberId } from './member-record'
 
 /** A person whose roll-call votes at the European Parliament are published. */
 export type ListedMember = {
@@ -17,12 +17,16 @@ export type ListedMember = {
  * European Parliament. Every sitting is read whole, so a candidate is one
  * line here; a change to this list needs the closed terms frozen again.
  */
-export const presidentialCandidateMembers: readonly ListedMember[] = [
+export const presidentialCandidateMembers = [
   { id: '197694', rollCallFileId: null }, // Raphaël Glucksmann
   { id: '28210', rollCallFileId: '5332' }, // Marine Le Pen
   { id: '96742', rollCallFileId: '5916' }, // Jean-Luc Mélenchon
   { id: '110977', rollCallFileId: '6474' } // Florian Philippot
-]
+] as const satisfies readonly ListedMember[]
+
+/** Someone whose European Parliament record is published: no other number has a file. */
+export type PresidentialCandidateMemberId =
+  (typeof presidentialCandidateMembers)[number]['id']
 
 export const presidentialCandidateMemberIds: readonly EuropeanParliamentMemberId[] =
   presidentialCandidateMembers.map(({ id }) => id)

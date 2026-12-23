@@ -2,6 +2,8 @@ import type React from 'react'
 import { ViewTransition } from 'react'
 import { type Location, matchPath, useLocation } from 'react-router'
 
+import { CandidatePageSkeleton } from '@/features/candidate-pages/candidate-page-skeleton'
+import { CandidatesPageSkeleton } from '@/features/candidate-pages/candidates-page-skeleton'
 import { ComparePageSkeleton } from '@/features/compare-page/compare-page-skeleton'
 import { DeputiesPageSkeleton } from '@/features/deputy-pages/deputies-page-skeleton'
 import { DeputyPageSkeleton } from '@/features/deputy-pages/deputy-page-skeleton'
@@ -35,6 +37,8 @@ export type PageSkeletonProps = {
  * each one imports presentation and its page's stylesheet, never data.
  */
 const skeletonOf = {
+  [paths.candidate]: CandidatePageSkeleton,
+  [paths.candidates]: CandidatesPageSkeleton,
   [paths.compare]: ComparePageSkeleton,
   [paths.deputies]: DeputiesPageSkeleton,
   [paths.deputy]: DeputyPageSkeleton,

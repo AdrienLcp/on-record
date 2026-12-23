@@ -25,7 +25,7 @@ link and read one record; the lists are tools to find the next one.
 All colours are `oklch()` in `presentation/styles/_tokens.sass`, written with
 `light-dark()`; `@adrienlcp/theme-preference` resolves the scheme, the theme
 switch (Auto / Clair / Sombre) sits in the header from 1120px, where the row
-holds it beside the six full section names, and in the footer below.
+holds it beside the seven full section names, and in the footer below.
 
 ## Type
 
@@ -53,8 +53,8 @@ from 900px.
   tab (accent wash, 3px accent top edge). Each chip carries its group's colour
   tab, and the group's acronym when it does not say the party (SOC). The
   disclosure of who chose the list sits under it, never sticky: its sentence,
-  then one line per candidate of the race, the name a link when the candidate
-  has a page. On the scrutin page the chips stay sticky from 900px only. On
+  then one line per candidate of the race, the name a link to the candidate's
+  page. On the scrutin page the chips stay sticky from 900px only. On
   the comparison, a candidate's party that no group votes for keeps a chip
   that cannot be pressed: dashed edge, soft ink, _aucun vote_ where the
   acronym goes.
@@ -146,14 +146,15 @@ measured against the group's members so the empty track is "no recorded vote".
 ## Layout
 
 Mobile first, one column, 16px gutter. The site header stays at the top of
-the screen at every width. Below 432px its six sections fold into a Menu
+the screen at every width. Below 496px its seven sections fold into a Menu
 button that drops their full names as a ruled list over the page; from there
-they sit in the row by their short names, and from 672px by their full ones.
+they sit in the row by their short names, and from 736px by their full ones.
 Anything else sticky sits under the header
 (`--header-height`). From 900px (`$wide-screen`): home in
-two columns (latest votes 3fr, how to read 2fr), deputy page with its group
-history in a sticky 20rem aside, filters in one row. Scrutin, groups and
-method pages keep a reading width (52–60rem).
+two columns (latest votes 3fr, how to read 2fr), deputy, senator and
+candidate pages with a sticky 20rem aside (`layout.dossier`), which comes
+first on a phone (a candidate's lists their seats and opens each one's
+votes), filters in one row. Scrutin, groups, candidates and method pages keep a reading width (52–60rem).
 
 ## Waits
 

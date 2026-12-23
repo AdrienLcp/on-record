@@ -545,7 +545,8 @@ Licence Ouverte / Open Licence, as for the 17th: both archive pages carry it
 
 ### What ingestion found
 
-Ballots of the people listed in `presidential-candidate-deputies.ts`, measured
+Ballots of the people listed in `presidential-candidate-deputies.ts`
+(`packages/protocol/src/assembly/`), measured
 on 2026-12-22. None falls outside the person's seat periods, which AMO30
 gives; the 30 ballots by group presidents are all solemn and none is by
 delegation.
@@ -667,9 +668,9 @@ Parltrack's count.
   the document their label cites.
 - **No page per vote** was found on the Parliament's site: a vote links to
   its sitting day's PDF, numbered by vote, the XML's address ending in
-  `.pdf`: `P7_PV(2010)10-20(RCV)_XC.pdf` for the 7th, 8th and 9th terms,
-  `P10_PV(2026)11-26(RCV)_FR.pdf` for the 10th (each checked, the other
-  ending answering 404).
+  `.pdf`: `P7_PV(2010)10-20(RCV)_XC.pdf` until the sitting of 2023-09-14,
+  `P10_PV(2026)11-26(RCV)_FR.pdf` from that of 2023-10-02, in the middle of
+  the 9th term (the other ending answers 404 on either side).
 
 ### Traps
 
@@ -774,7 +775,8 @@ Parltrack's count.
 
 ### What ingestion found
 
-The members listed in `presidential-candidate-members.ts`, frozen and
+The members listed in `presidential-candidate-members.ts`
+(`packages/protocol/src/european-parliament/`), frozen and
 ingested on 2026-12-22: ballots, out of the term's roll-call votes. No ballot
 falls outside a seat period, which the member's own file gives
 (`/meps/<id>`), and no listed number is printed beside another name in the

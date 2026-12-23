@@ -18,6 +18,26 @@ import { ErrorScreen } from '@/presentation/error-screen'
  * unawaited.
  */
 const lazyRouteFor = {
+  [paths.candidate]: {
+    Component: async () =>
+      (await import('@/features/candidate-pages/candidate-page')).CandidatePage,
+    loader: async () => {
+      const { candidateLoader } = await import(
+        '@/features/candidate-pages/candidate-loader'
+      )
+
+      return ({ params, request }) =>
+        candidateLoader({
+          signal: request.signal,
+          slug: params.candidateSlug ?? ''
+        })
+    }
+  },
+  [paths.candidates]: {
+    Component: async () =>
+      (await import('@/features/candidate-pages/candidates-page'))
+        .CandidatesPage
+  },
   [paths.compare]: {
     Component: async () =>
       (await import('@/features/compare-page/compare-page')).ComparePage,
@@ -207,6 +227,8 @@ const lazyRouteFor = {
  * prerender inlines that chunk's styles and preloads it.
  */
 const pageModules = {
+  [paths.candidate]: 'src/features/candidate-pages/candidate-page.tsx',
+  [paths.candidates]: 'src/features/candidate-pages/candidates-page.tsx',
   [paths.compare]: 'src/features/compare-page/compare-page.tsx',
   [paths.deputies]: 'src/features/deputy-pages/deputies-page.tsx',
   [paths.deputy]: 'src/features/deputy-pages/deputy-page.tsx',

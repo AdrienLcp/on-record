@@ -18,6 +18,7 @@ const SECTIONS = [
     path: paths.voteMatch,
     shortLabel: 'header.voteMatchShort'
   },
+  { label: 'header.candidates', path: paths.candidates },
   { label: 'header.deputies', path: paths.deputies },
   { label: 'header.scrutins', path: paths.scrutins },
   { label: 'header.groups', path: paths.groups },

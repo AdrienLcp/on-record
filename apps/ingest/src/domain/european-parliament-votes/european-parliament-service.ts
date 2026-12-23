@@ -1,6 +1,10 @@
 import { Result } from '@adrienlcp/result'
 
 import type { EuropeanParliamentRecord } from '@on-record/protocol/european-parliament/member-record.ts'
+import {
+  presidentialCandidateMemberIds,
+  presidentialCandidateMembers
+} from '@on-record/protocol/european-parliament/presidential-candidate-members.ts'
 
 import {
   readMembers,
@@ -25,10 +29,6 @@ import {
   type ParliamentTerm,
   runningTerms
 } from '@/domain/european-parliament-votes/parliament-terms.ts'
-import {
-  presidentialCandidateMemberIds,
-  presidentialCandidateMembers
-} from '@/domain/european-parliament-votes/presidential-candidate-members.ts'
 import { isSittingDueForReading } from '@/domain/european-parliament-votes/sitting-reading-schedule.ts'
 import type { IngestError } from '@/domain/ingest-errors.ts'
 import { readCachedValidators } from '@/infrastructure/download-cache.ts'
