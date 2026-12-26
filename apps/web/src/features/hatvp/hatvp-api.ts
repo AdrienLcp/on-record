@@ -19,8 +19,7 @@ const readHatvpRecord = createDatasetReader(hatvpRecordSchema)
 
 /** Who the record is about: one file per deputy and per senator. */
 export type HatvpSubject =
-  | { chamber: 'assembly'; id: DeputyId }
-  | { chamber: 'senate'; id: SenatorId }
+  { chamber: 'assembly'; id: DeputyId } | { chamber: 'senate'; id: SenatorId }
 
 export type HatvpCardData = {
   record: HatvpRecord

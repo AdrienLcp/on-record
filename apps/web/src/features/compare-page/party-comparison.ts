@@ -96,12 +96,7 @@ export const comparedPartiesOf = (
  * - `notListed` when the group did not sit that day
  */
 export type PartyStance =
-  | BallotPosition
-  | 'backed'
-  | 'none'
-  | 'notBacked'
-  | 'notListed'
-  | 'someVoices'
+  BallotPosition | 'backed' | 'none' | 'notBacked' | 'notListed' | 'someVoices'
 
 export type PartyStanceOnVote = {
   /** The group's stance as published; `null` when it was not listed. */

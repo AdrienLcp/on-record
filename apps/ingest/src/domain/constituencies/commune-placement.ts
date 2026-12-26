@@ -34,10 +34,7 @@ export type CommunePlacement = {
  *   in one constituency
  */
 export type PlacementSource =
-  | 'canton'
-  | 'restored'
-  | 'singleConstituency'
-  | 'table'
+  'canton' | 'restored' | 'singleConstituency' | 'table'
 
 export type PlacementReport = {
   placedBy: Record<PlacementSource, number>

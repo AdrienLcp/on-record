@@ -4,15 +4,15 @@
     "@on-record/protocol": "workspace:*",
     "csv-parse": "^7.0.3",
     "entities": "^9.0.0",
-    "fast-xml-parser": "^5.12.0",
-    "fflate": "^0.8.3",
+    "fast-xml-parser": "^5.12.2",
+    "fflate": "^0.8.4",
     "zod": "^4.6.7"
   },
   "description": "Turns the official open-data dumps into the datasets the site reads",
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "tsx": "^4.23.15",
-    "vitest": "^5.1.0"
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
   },
   "name": "@on-record/ingest",
   "private": true,

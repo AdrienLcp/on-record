@@ -71,9 +71,7 @@ export const withAnswer = ({
  * - `result` — their answers beside the parties' votes
  */
 export type MatchStep =
-  | { kind: 'intro' }
-  | { index: number; kind: 'question' }
-  | { kind: 'result' }
+  { kind: 'intro' } | { index: number; kind: 'question' } | { kind: 'result' }
 
 /** A question of the path with the vote that answers it. */
 export type MatchedText = {

@@ -12,10 +12,7 @@ import {
  * by Global Privacy Control, or not at all where storage is blocked.
  */
 export type MeasurementChoice =
-  | 'counted'
-  | 'refused'
-  | 'refused-by-browser'
-  | 'storage-blocked'
+  'counted' | 'refused' | 'refused-by-browser' | 'storage-blocked'
 
 const readMeasurementChoice = (): MeasurementChoice => {
   if (sendsGlobalPrivacyControl()) {
