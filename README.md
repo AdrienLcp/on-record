@@ -23,7 +23,7 @@ Live: <https://on-record.adrienlcp.com>
 
 There is no server. A nightly job downloads the Assemblée's open data files,
 checks them and writes small JSON datasets; the site is static files on
-Cloudflare Pages that read those datasets. Every deputy page, every solemn
+Cloudflare Workers that read those datasets. Every deputy page, every solemn
 vote and motion of censure, and the list pages are prerendered to HTML at
 build time and hydrated in the browser, so search engines and link previews
 read the real content; the thousands of ordinary scrutins are rendered in the

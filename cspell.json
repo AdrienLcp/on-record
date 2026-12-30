@@ -465,6 +465,7 @@
     "nointeraction",
     "noopener",
     "noreferrer",
+    "nosniff",
     "nowrap",
     "nums",
     "octies",
@@ -503,6 +504,7 @@
     "Verdunois",
     "vmax",
     "Vonnas",
-    "wordmark"
+    "wordmark",
+    "workerd"
   ]
 }

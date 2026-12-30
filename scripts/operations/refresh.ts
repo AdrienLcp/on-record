@@ -22,7 +22,7 @@ Usage: pnpm refresh [--force] [--dry-run]
   -h, --help  this help
 
 Needs gh logged in (gh auth status). Writes: starts a GitHub Actions run, which
-deploys to Cloudflare Pages.
+deploys to Cloudflare Workers.
 Exits 0 once the run deployed (or --dry-run), 1 when the run fails, cannot be
 started or skips its Deploy step, 2 on a bad option.
 docs/operations/deploying.md, "The nightly refresh".`

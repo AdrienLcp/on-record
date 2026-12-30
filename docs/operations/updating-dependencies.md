@@ -32,9 +32,8 @@ Then:
 3. Commit, then `pnpm ship` ([deploying.md](deploying.md)).
 
 The CI actions (the `uses:` lines of `.github/workflows/ci.yml` and
-`.github/workflows/refresh.yml`, the `actionlint` image) and the `wrangler@4`
-of the _Deploy_ step are not touched by this command: bump them by hand when a
-new major ships.
+`.github/workflows/refresh.yml`, the `actionlint` image) are not touched by
+this command: bump them by hand when a new major ships.
 
 ## Common errors
 

@@ -21,7 +21,7 @@ Usage: pnpm lighthouse [--quick] [<path>...] [-h, --help]
   LIGHTHOUSE_BASE_URL        audit that deployment instead of the built dist
   LIGHTHOUSE_DEBUGGING_PORT  pin the browser's debugging port
 
-Needs pnpm build first (dist is served by wrangler pages dev) and Chromium for
+Needs pnpm build first (dist is served by the Workers runtime) and Chromium for
 Playwright. Writes its reports to apps/web/lighthouse-reports/.
 Exits 0 when every page scores 100, 1 otherwise.`)
 
@@ -37,14 +37,14 @@ Exits 0 when every page scores 100, 1 otherwise.`)
  * and no page-level emulation reaches it.
  *
  * `LIGHTHOUSE_BASE_URL` audits a deployment; otherwise the built `dist` is
- * served by Pages' own runtime, which applies `_headers` and `_redirects`.
+ * served by the Workers runtime, which applies `_headers` and `_redirects`.
  * `LIGHTHOUSE_DEBUGGING_PORT` pins the browser's debugging port; otherwise the
  * system hands out a free one, so two projects' runs never meet on it.
  */
 
 const ROOT = join(import.meta.dirname, '..')
 const REPORT_DIR = join(ROOT, 'lighthouse-reports')
-const PAGES_RUNTIME_PORT = 8796
+const WORKERS_RUNTIME_PORT = 8796
 
 const SCORED_CATEGORIES = ['accessibility', 'best-practices', 'seo']
 
@@ -93,7 +93,7 @@ const startLocalServer = async (): Promise<{
   origin: string
   server: ChildProcess
 }> => {
-  const origin = `http://127.0.0.1:${PAGES_RUNTIME_PORT}`
+  const origin = `http://127.0.0.1:${WORKERS_RUNTIME_PORT}`
   const isPortTaken = await fetch(origin).then(
     () => true,
     () => false
@@ -106,7 +106,7 @@ const startLocalServer = async (): Promise<{
   }
 
   const server = spawn(
-    `npx -y wrangler@4 pages dev dist --ip 127.0.0.1 --port ${PAGES_RUNTIME_PORT}`,
+    `pnpm exec cf deploy ./dist --dry-run && pnpm exec vite preview --config vite.worker.config.ts --host 127.0.0.1 --port ${WORKERS_RUNTIME_PORT} --strictPort`,
     {
       cwd: ROOT,
       detached: process.platform !== 'win32',
@@ -124,7 +124,7 @@ const startLocalServer = async (): Promise<{
     }
   }
 
-  throw new Error(`Pages runtime never answered on ${origin}`)
+  throw new Error(`Workers runtime never answered on ${origin}`)
 }
 
 const stopServerProcessTree = (server: ChildProcess): void => {
@@ -220,12 +220,6 @@ const quick = process.argv.includes(QUICK_FLAG)
 const schemes: Scheme[] = quick ? ['light'] : ['light', 'dark']
 
 /**
- * `_headers` serves every `pages.dev` host as `noindex`, so that only the
- * production domain is crawled: SEO would rightly fail them.
- */
-const isNoindexPagesHost = new URL(origin).hostname.endsWith('.pages.dev')
-
-/**
  * The night theme changes colours, not weight or layout: it answers for its
  * contrasts only, on a phone.
  */
@@ -239,7 +233,7 @@ const categoriesFor = (scheme: Scheme): string[] => {
   if (scheme === 'dark') {
     return ['accessibility']
   }
-  return SCORED_CATEGORIES.filter((id) => !isNoindexPagesHost || id !== 'seo')
+  return SCORED_CATEGORIES
 }
 
 try {

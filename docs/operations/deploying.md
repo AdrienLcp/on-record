@@ -8,7 +8,7 @@ Two workflows run on every push to `main`, side by side:
   download.
 - `.github/workflows/refresh.yml` (_Refresh and deploy_) deploys: it ingests
   the open data, runs the whole `pnpm build` (prerender included), gates it on
-  Lighthouse, then `wrangler pages deploy apps/web/dist` to the Pages project
+  Lighthouse, then runs `cf deploy ./dist` from `apps/web` to the Worker
   `on-record`.
 
 The deploy does not wait for CI: a push that fails CI still deploys if the

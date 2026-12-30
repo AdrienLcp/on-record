@@ -902,7 +902,7 @@ export const FR_DICTIONARY = defineDictionary({
   },
   legal: {
     host: {
-      body: 'Le site est hébergé par Cloudflare (Cloudflare Pages) :',
+      body: 'Le site est hébergé par Cloudflare (Cloudflare Workers) :',
       heading: 'Hébergeur'
     },
     lead: 'Qui publie ce site, d’où viennent les données sur les élus, et ce que le site sait de vous : presque rien.',

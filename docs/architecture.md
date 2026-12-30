@@ -10,18 +10,18 @@ GitHub Actions (nightly cron)
   └─ apps/ingest: conditional GET of the open-data zips
        └─ normalise → compact JSON datasets (shape defined in packages/protocol)
             └─ apps/web build (Vite) + datasets
-                 └─ deploy to Cloudflare Pages
+                 └─ deploy to Cloudflare Workers
 ```
 
 No server, no database at runtime. The browser fetches static JSON files.
 
 ## What is free, and its limits
 
-| Piece             | Free allowance                                                                                    | This project's use                                                                                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| GitHub Actions    | unlimited on a public repo; 2,000 min/month on a private one                                      | one nightly job of a few minutes, skipped when no source changed                                                                                                   |
-| Cloudflare Pages  | unlimited requests and bandwidth; 500 deploys/month; **20,000 files per deploy; 25 MiB per file** | one deploy per night with new data, plus one per push to `main`                                                                                                    |
-| Open-data sources | free, no key, no rate limit seen; the European Parliament asks for two seconds between requests   | one conditional GET per file per night; the European Parliament's running term in about 30 requests a night, its closed terms read once and kept in the repository |
+| Piece              | Free allowance                                                                                          | This project's use                                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GitHub Actions     | unlimited on a public repo; 2,000 min/month on a private one                                            | one nightly job of a few minutes, skipped when no source changed                                                                                                   |
+| Cloudflare Workers | unlimited requests to static assets, no bandwidth charge; **20,000 files per version; 25 MiB per file** | one deploy per night with new data, plus one per push to `main`                                                                                                    |
+| Open-data sources  | free, no key, no rate limit seen; the European Parliament asks for two seconds between requests         | one conditional GET per file per night; the European Parliament's running term in about 30 requests a night, its closed terms read once and kept in the repository |
 
 Verify the Cloudflare figures when setting up the deploy (step 03): they are
 the ones the design leans on.
@@ -72,10 +72,10 @@ which the browser hydrates in place:
   chambers — about 1,300 documents, beside the
   datasets, under `MAX_PUBLISHED_FILES` (`packages/protocol/src/deploy-budget.ts`),
   which the build checks against its whole output.
-- **Client-rendered:** the ordinary scrutins (8,000+, mostly amendments). Pages
-  has no top-level `404.html`, so it answers their paths with `index.html`, the
-  prerendered home page; an inline guard empties a document written for
-  another path before the first paint, and the app renders the right page.
+- **Client-rendered:** the ordinary scrutins (8,000+, mostly amendments). The
+  Worker answers a path without a file with `index.html`
+  (`notFoundHandling`), the prerendered home page; an inline guard empties a
+  document written for another path before the first paint, and the app renders the right page.
 - **Data at build time:** the prerender installs a `fetch` that answers
   `/data/*` from `.data/`, so the pages are written by the same loaders and
   dataset reader as in the browser, from the files the deployment publishes.
@@ -89,5 +89,4 @@ which the browser hydrates in place:
   runs, `useCanonicalLink` points one at the page shown. A path with no page
   or an unknown record adds `<meta name="robots" content="noindex">`, as the
   host answers it with a 200. `sitemap.xml` lists every prerendered URL and
-  `robots.txt` names it. `public/_headers` sends `X-Robots-Tag: noindex` from
-  the `pages.dev` hosts, which still serve every deployment.
+  `robots.txt` names it.
