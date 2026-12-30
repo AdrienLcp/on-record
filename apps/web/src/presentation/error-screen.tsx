@@ -1,8 +1,10 @@
 import type React from 'react'
 
+import { reloadPage } from '@/infrastructure/browser'
 import { paths, useRouteFailure } from '@/infrastructure/router/navigation'
 import { AppShell } from '@/presentation/app-shell'
 import { Main } from '@/presentation/components/main'
+import { Button } from '@/presentation/components/ui/button'
 import { TextLink } from '@/presentation/components/ui/text-link'
 import { useTranslate } from '@/presentation/i18n/i18n-provider'
 
@@ -24,7 +26,12 @@ export const ErrorScreen: React.FC = () => {
         <p className='error-detail'>
           <code>{failure}</code>
         </p>
-        <TextLink href={paths.compare}>{translate('error.reload')}</TextLink>
+        <Button className='primary' onPress={reloadPage}>
+          {translate('error.reload')}
+        </Button>
+        <TextLink href={paths.compare}>
+          {translate('notFound.backHome')}
+        </TextLink>
       </Main>
     </AppShell>
   )

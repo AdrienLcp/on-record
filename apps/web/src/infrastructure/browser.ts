@@ -6,3 +6,8 @@ export const sendsGlobalPrivacyControl = (): boolean =>
   typeof navigator !== 'undefined' &&
   'globalPrivacyControl' in navigator &&
   navigator.globalPrivacyControl === true
+
+/** Starts the page over, as a reader would to try again. */
+export const reloadPage = (): void => {
+  location.reload()
+}
